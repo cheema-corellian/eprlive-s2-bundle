@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light" data-background="base">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EPRLive — Web app (live S2 CDN demo)</title>
+
+  <!-- Real S2 page styling. Loaded from esm.sh. -->
+  <link rel="stylesheet" href="https://esm.sh/@react-spectrum/s2@1.3.0/page.css" />
+  <link rel="stylesheet" href="kit.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "react":             "https://esm.sh/react@18.3.1",
+      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react-dom":         "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+      "react-dom/client":  "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+
+      "@react-spectrum/s2/Provider":      "https://esm.sh/@react-spectrum/s2@1.3.0/Provider?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/Button":        "https://esm.sh/@react-spectrum/s2@1.3.0/Button?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/ActionButton":  "https://esm.sh/@react-spectrum/s2@1.3.0/ActionButton?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/SearchField":   "https://esm.sh/@react-spectrum/s2@1.3.0/SearchField?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/TextField":     "https://esm.sh/@react-spectrum/s2@1.3.0/TextField?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/Picker":        "https://esm.sh/@react-spectrum/s2@1.3.0/Picker?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/Switch":        "https://esm.sh/@react-spectrum/s2@1.3.0/Switch?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/Checkbox":      "https://esm.sh/@react-spectrum/s2@1.3.0/Checkbox?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/InlineAlert":   "https://esm.sh/@react-spectrum/s2@1.3.0/InlineAlert?deps=react@18.3.1,react-dom@18.3.1",
+      "@react-spectrum/s2/Form":          "https://esm.sh/@react-spectrum/s2@1.3.0/Form?deps=react@18.3.1,react-dom@18.3.1",
+
+      "@react-spectrum/s2/icons/Home":         "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Home?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Calendar":     "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Calendar?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/UserGroup":    "https://esm.sh/@react-spectrum/s2@1.3.0/icons/UserGroup?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/FileText":     "https://esm.sh/@react-spectrum/s2@1.3.0/icons/FileText?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Wallet":       "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Wallet?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Building":     "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Building?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Settings":     "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Settings?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/HelpCircle":   "https://esm.sh/@react-spectrum/s2@1.3.0/icons/HelpCircle?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Bell":         "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Bell?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Download":     "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Download?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Add":          "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Add?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Filter":       "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Filter?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/Checkmark":    "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Checkmark?deps=react@18.3.1",
+      "@react-spectrum/s2/icons/ChevronLeft":  "https://esm.sh/@react-spectrum/s2@1.3.0/icons/ChevronLeft?deps=react@18.3.1"
+    }
+  }
+  </script>
+
+  <!-- Babel standalone 7.26.4 — newer versions hit a `targets["esmodules"]`
+       boolean-type bug with data-type="module". -->
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module" data-presets="react">
+    import React, {useState} from "react";
+    import {createRoot} from "react-dom/client";
+    import {Provider} from "@react-spectrum/s2/Provider";
+    import {Button} from "@react-spectrum/s2/Button";
+    import {ActionButton} from "@react-spectrum/s2/ActionButton";
+    import {SearchField} from "@react-spectrum/s2/SearchField";
+    import {TextField} from "@react-spectrum/s2/TextField";
+    import {Picker, PickerItem} from "@react-spectrum/s2/Picker";
+    import {Switch} from "@react-spectrum/s2/Switch";
+    // StatusLight removed in CDN demo (CSS doesn't load via esm.sh).
+    // Replaced with the inline <StatusDot> below. Real Vite kit uses real StatusLight.
+    import {InlineAlert, Heading, Content} from "@react-spectrum/s2/InlineAlert";
+    import {Form} from "@react-spectrum/s2/Form";
+
+    import Home        from "@react-spectrum/s2/icons/Home";
+    import Calendar    from "@react-spectrum/s2/icons/Calendar";
+    import UserGroup   from "@react-spectrum/s2/icons/UserGroup";
+    import FileText    from "@react-spectrum/s2/icons/FileText";
+    import Wallet      from "@react-spectrum/s2/icons/Wallet";
+    import Building    from "@react-spectrum/s2/icons/Building";
+    import Settings    from "@react-spectrum/s2/icons/Settings";
+    import HelpCircle  from "@react-spectrum/s2/icons/HelpCircle";
+    import Bell        from "@react-spectrum/s2/icons/Bell";
+    import Download    from "@react-spectrum/s2/icons/Download";
+    import Add         from "@react-spectrum/s2/icons/Add";
+    import Filter      from "@react-spectrum/s2/icons/Filter";
+    import Checkmark   from "@react-spectrum/s2/icons/Checkmark";
+    import ChevronLeft from "@react-spectrum/s2/icons/ChevronLeft";
+
+    /* ───────────────────────── Data + helpers ───────────────────────── */
+
+    const PERIODS = [
+      {id: "2024-03", period: "March 2024",    employers: 142, hours: 8161.25, amount: 32134.78, due: "Mar 20, 2024", status: "Submitted"},
+      {id: "2024-02", period: "February 2024", employers: 138, hours: 7847.50, amount: 30982.40, due: "Feb 20, 2024", status: "Paid"},
+      {id: "2024-01", period: "January 2024",  employers: 140, hours: 8052.75, amount: 31745.10, due: "Jan 22, 2024", status: "Paid"},
+      {id: "2023-12", period: "December 2023", employers: 136, hours: 7240.00, amount: 28567.00, due: "Dec 20, 2023", status: "Paid"},
+      {id: "2023-11", period: "November 2023", employers: 137, hours: 7480.50, amount: 29508.93, due: "Nov 20, 2023", status: "Paid"},
+    ];
+    const EMPLOYERS = [
+      {id: "pacific",   name: "Pacific Electric Co.",     agreement: "IBEW-48 Inside",       hours: 2140.50, nebf:  8427.18, neap: 2140.50, hw: 5781.35,  status: "Released"},
+      {id: "cascade",   name: "Cascade Wireworks",        agreement: "IBEW-48 Inside",       hours: 1820.00, nebf:  7161.20, neap: 1820.00, hw: 4914.00,  status: "Released"},
+      {id: "northwest", name: "Northwest IBEW Local 48",  agreement: "IBEW-48 Residential",  hours: 4200.75, nebf:  3360.60, neap: 0,       hw: 11342.03, status: "Released"},
+      {id: "mthood",    name: "Mt. Hood Electric LLC",    agreement: "IBEW-48 Inside",       hours: 0,       nebf:  0,       neap: 0,       hw: 0,        status: "Unreleased"},
+      {id: "columbia",  name: "Columbia Power",           agreement: "IBEW-48 Sound & Comm", hours:  612.00, nebf:  2409.24, neap:  612.00, hw: 1652.40,  status: "Released"},
+    ];
+    const money = (n) => Number(n).toLocaleString("en-US", {style: "currency", currency: "USD"});
+    const hours = (n) => Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    /* StatusDot — a tiny replacement for StatusLight in this CDN demo. The
+       real S2 StatusLight ships in the Vite kit; here we render a colored dot
+       + label so the column reads correctly without S2's missing CSS. */
+    const STATUS_COLOR = {neutral:"#717171", informative:"#3B63FB", notice:"#C24E00", positive:"#057354", negative:"#B72818"};
+    function StatusDot({variant, children}) {
+      return (
+        <span style={{display:"inline-flex", alignItems:"center", gap:6, fontSize:13, color:"#131313"}}>
+          <span style={{width:8, height:8, borderRadius:"50%", background: STATUS_COLOR[variant]}} />
+          {children}
+        </span>
+      );
+    }
+
+    const statusVariant = {
+      Draft: "neutral", Submitted: "informative", "In review": "notice",
+      Paid: "positive", Released: "positive", Rejected: "negative", Unreleased: "notice",
+    };
+
+    /* ───────────────────────── Static-HTML table
+
+       NOTE: this kit's CDN demo replaces TableView with a static HTML table.
+       Reason: under esm.sh delivery, S2's TableView throws "cannot be
+       rendered outside a collection" — its collection builder needs the
+       parcel-macros bundler context that no CDN provides. See ui_kits/
+       web_app_s2/ for the real Vite + macros version, which uses real
+       TableView.
+
+       Cells inside the rows still use real S2 components (StatusLight,
+       Button) so the live "this really is S2" character is preserved.
+    ──────────────────────────────────────────────────────────────────── */
+
+    function StaticTable({columns, rows, onRowClick}) {
+      return (
+        <table className="static-table">
+          <thead>
+            <tr>{columns.map((c) => <th key={c.id} style={c.align === "end" ? {textAlign:"right"} : null}>{c.label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r._id} onClick={onRowClick ? () => onRowClick(r._id) : undefined}>
+                {columns.map((c) => (
+                  <td key={c.id} style={c.align === "end" ? {textAlign:"right", fontVariantNumeric:"tabular-nums", fontFamily:"'Source Code Pro', monospace"} : null}>
+                    {c.cell(r)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
+
+    /* ───────────────────────── Chrome ───────────────────────── */
+
+    function TopBar() {
+      return (
+        <header className="app-topbar">
+          <div className="brand"><img src="epr_logo_sm.svg" alt="EPRLive" /></div>
+          <div style={{flex: 1, maxWidth: 480}}>
+            <SearchField aria-label="Search" placeholder="Search employers, agreements, reports…" />
+          </div>
+          <div className="grow" />
+          <ActionButton aria-label="Help"><HelpCircle /></ActionButton>
+          <ActionButton aria-label="Notifications"><Bell /></ActionButton>
+          <div className="avatar" title="Faye Kessler">FK</div>
+        </header>
+      );
+    }
+
+    function NavRow({icon: Icon, label, isActive, onPress}) {
+      return (
+        <button
+          type="button"
+          onClick={onPress}
+          className={"nav-row" + (isActive ? " is-active" : "")}
+          aria-current={isActive ? "page" : undefined}>
+          <Icon />
+          <span>{label}</span>
+        </button>
+      );
+    }
+
+    function SideNav({route, onNav}) {
+      const groups = [
+        {label: "Reporting", items: [
+          {id: "dashboard",  icon: Home,      label: "Dashboard"},
+          {id: "periods",    icon: Calendar,  label: "Periods"},
+          {id: "employers",  icon: UserGroup, label: "Employers"},
+          {id: "agreements", icon: FileText,  label: "Agreements"},
+        ]},
+        {label: "Funding", items: [
+          {id: "funding",  icon: Wallet,   label: "Funding roster"},
+          {id: "payments", icon: Building, label: "Payments"},
+        ]},
+        {label: "Account", items: [
+          {id: "settings", icon: Settings, label: "Settings"},
+        ]},
+      ];
+      const navActive = route.screen === "periodDetail" ? "periods" : route.screen;
+      return (
+        <nav className="app-sidenav" aria-label="Main navigation">
+          {groups.map((g) => (
+            <div key={g.label}>
+              <div className="nav-group-label">{g.label}</div>
+              <div className="nav-rows">
+                {g.items.map((it) => (
+                  <NavRow key={it.id} icon={it.icon} label={it.label} isActive={navActive === it.id} onPress={() => onNav(it.id)} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+      );
+    }
+
+    function PageHeader({title, crumbs, actions, screenLabel}) {
+      return (
+        <header className="page-header" data-screen-label={screenLabel}>
+          <div>
+            {crumbs && (
+              <div className="crumbs">
+                {crumbs.map((c, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <span style={{margin: "0 6px", color: "#8F8F8F"}}>›</span>}
+                    <span>{c.label}</span>
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+            <h1>{title}</h1>
+          </div>
+          {actions && <div className="actions">{actions}</div>}
+        </header>
+      );
+    }
+
+    /* ───────────────────────── Screens ───────────────────────── */
+
+    function Dashboard({onOpenPeriod}) {
+      const cols = [
+        {id: "period",    label: "Period",    cell: (r) => r.period},
+        {id: "employers", label: "Employers", cell: (r) => r.employers},
+        {id: "hours",     label: "Hours",     align: "end", cell: (r) => hours(r.hours)},
+        {id: "amount",    label: "Amount",    align: "end", cell: (r) => money(r.amount)},
+        {id: "due",       label: "Due",       cell: (r) => r.due},
+        {id: "status",    label: "Status",    cell: (r) => <StatusDot variant={statusVariant[r.status]}>{r.status}</StatusDot>},
+      ];
+      const rows = PERIODS.slice(0, 4).map((p) => ({...p, _id: p.id}));
+      return (
+        <>
+          <PageHeader screenLabel="Dashboard" title="Dashboard"
+            crumbs={[{label: "Reporting"}, {label: "Dashboard"}]}
+            actions={<>
+              <Button variant="secondary"><Download /></Button>
+              <Button variant="accent"><Add /></Button>
+            </>}
+          />
+          <div style={{marginBottom: 20}}>
+            <InlineAlert variant="notice">
+              <Heading>3 employer reports unreleased for March 2024</Heading>
+              <Content>Release before Mar 20, 2024 to avoid late processing.</Content>
+            </InlineAlert>
+          </div>
+          <div className="stat-grid">
+            <div className="stat-card"><div className="label">This period — March</div><div className="value">{money(32134.78)}</div><div className="delta up">+3.7% vs Feb</div></div>
+            <div className="stat-card"><div className="label">Hours reported</div><div className="value">{hours(8161.25)}</div><div className="delta up">+1.4% vs Feb</div></div>
+            <div className="stat-card"><div className="label">Active employers</div><div className="value">142</div><div className="delta down">3 unreleased</div></div>
+            <div className="stat-card"><div className="label">Released to NEBF</div><div className="value">{money(11968.78)}</div><div className="delta">EFT pending</div></div>
+          </div>
+          <div className="section-card">
+            <div className="section-head">
+              <h3>Recent reporting periods</h3>
+              <Button variant="secondary" fillStyle="outline" size="S">View all</Button>
+            </div>
+            <StaticTable columns={cols} rows={rows} onRowClick={onOpenPeriod} />
+          </div>
+        </>
+      );
+    }
+
+    function Periods({onOpenPeriod}) {
+      const cols = [
+        {id: "period",    label: "Period",    cell: (r) => r.period},
+        {id: "employers", label: "Employers", cell: (r) => r.employers},
+        {id: "hours",     label: "Hours",     align: "end", cell: (r) => hours(r.hours)},
+        {id: "amount",    label: "Amount",    align: "end", cell: (r) => money(r.amount)},
+        {id: "due",       label: "Due",       cell: (r) => r.due},
+        {id: "status",    label: "Status",    cell: (r) => <StatusDot variant={statusVariant[r.status]}>{r.status}</StatusDot>},
+      ];
+      const rows = PERIODS.map((p) => ({...p, _id: p.id}));
+      return (
+        <>
+          <PageHeader screenLabel="Periods" title="Reporting periods"
+            crumbs={[{label: "Reporting"}, {label: "Periods"}]}
+            actions={<>
+              <Button variant="secondary"><Download /></Button>
+              <Button variant="accent"><Add /></Button>
+            </>}
+          />
+          <div style={{display: "flex", gap: 8, marginBottom: 16, alignItems: "center"}}>
+            <Button variant="secondary" fillStyle="outline"><Filter /></Button>
+            <Button variant="secondary" fillStyle="outline">All agreements</Button>
+            <Button variant="secondary" fillStyle="outline">All trades</Button>
+            <div style={{flex: 1}} />
+            <div style={{width: 240}}><SearchField aria-label="Filter rows" placeholder="Filter rows…" /></div>
+          </div>
+          <div className="section-card"><StaticTable columns={cols} rows={rows} onRowClick={onOpenPeriod} /></div>
+        </>
+      );
+    }
+
+    function PeriodDetail({periodId, onBack}) {
+      const p = PERIODS.find((x) => x.id === periodId) || PERIODS[0];
+      const [rows, setRows] = useState(EMPLOYERS);
+      const [selected, setSelected] = useState(new Set());
+
+      const totalAmount = rows.reduce((acc, r) => acc + r.nebf + r.neap + r.hw, 0);
+      const unreleased = rows.filter((r) => r.status === "Unreleased").length;
+      const allSelected = selected.size === rows.length && rows.length > 0;
+
+      const toggle = (id) => {
+        const s = new Set(selected);
+        s.has(id) ? s.delete(id) : s.add(id);
+        setSelected(s);
+      };
+      const release = () => {
+        setRows((rs) => rs.map((r) => selected.has(r.id) ? {...r, status: "Released"} : r));
+        setSelected(new Set());
+      };
+
+      return (
+        <>
+          <PageHeader screenLabel="Period detail" title={p.period}
+            crumbs={[{label: "Reporting"}, {label: "Periods"}, {label: p.period}]}
+            actions={<>
+              <Button variant="secondary" fillStyle="outline" onPress={onBack}><ChevronLeft /></Button>
+              <Button variant="secondary"><Download /></Button>
+              <Button variant="accent" isDisabled={selected.size === 0} onPress={release}><Checkmark /></Button>
+            </>}
+          />
+          {unreleased > 0 && (
+            <div style={{marginBottom: 16}}>
+              <InlineAlert variant="notice">
+                <Heading>{`${unreleased} report${unreleased === 1 ? "" : "s"} still unreleased`}</Heading>
+                <Content>Released funds initiate as EFT to the fund's bank account within 1 business day.</Content>
+              </InlineAlert>
+            </div>
+          )}
+          <div className="stat-grid">
+            <div className="stat-card"><div className="label">Total amount</div><div className="value">{money(totalAmount)}</div></div>
+            <div className="stat-card"><div className="label">Total hours</div><div className="value">{hours(rows.reduce((a, r) => a + r.hours, 0))}</div></div>
+            <div className="stat-card"><div className="label">Employers</div><div className="value">{rows.length}</div></div>
+            <div className="stat-card"><div className="label">Due</div><div className="value" style={{fontSize: 18}}>{p.due}</div></div>
+          </div>
+          <div className="section-card">
+            <div className="section-head">
+              <h3>Employer reports</h3>
+            </div>
+            <table className="static-table">
+              <thead>
+                <tr>
+                  <th style={{width: 36}}>
+                    <input type="checkbox" checked={allSelected} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} />
+                  </th>
+                  <th>Employer</th>
+                  <th>Agreement</th>
+                  <th style={{textAlign: "right"}}>Hours</th>
+                  <th style={{textAlign: "right"}}>NEBF</th>
+                  <th style={{textAlign: "right"}}>NEAP</th>
+                  <th style={{textAlign: "right"}}>H&amp;W</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className={selected.has(r.id) ? "is-selected" : ""}>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
+                    </td>
+                    <td>{r.name}</td>
+                    <td style={{color: "#505050", fontSize: 13}}>{r.agreement}</td>
+                    <td className="num">{hours(r.hours)}</td>
+                    <td className="num">{money(r.nebf)}</td>
+                    <td className="num">{money(r.neap)}</td>
+                    <td className="num">{money(r.hw)}</td>
+                    <td><StatusDot variant={statusVariant[r.status]}>{r.status}</StatusDot></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="section-foot">
+              <span>{rows.length} employers · {rows.filter((r) => r.status === "Released").length} released · {unreleased} unreleased</span>
+              <span><strong>Total: </strong><span className="num">{money(totalAmount)}</span></span>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function SettingsScreen() {
+      const [routing, setRouting] = useState("122000020");
+      const [account, setAccount] = useState("84720013");
+      const [confirm, setConfirm] = useState("84720013");
+      const [eft, setEft] = useState(true);
+      const [acctType, setAcctType] = useState("checking");
+      const isInvalid = !!confirm && confirm !== account;
+
+      return (
+        <>
+          <PageHeader screenLabel="Settings" title="Bank account & EFT"
+            crumbs={[{label: "Settings"}, {label: "Bank account"}]}
+          />
+          <div style={{display: "grid", gridTemplateColumns: "1fr 360px", gap: 24, alignItems: "start"}}>
+            <div className="section-card">
+              <div className="section-head">
+                <h3>EFT (Electronic Funds Transfer)</h3>
+                <StatusDot variant="positive">Active</StatusDot>
+              </div>
+              <div style={{padding: 18}}>
+                <p style={{margin: "0 0 14px", color: "#292929", fontSize: 14, lineHeight: 1.5}}>
+                  Release benefit payments by EFT instead of paper check. EPRLive generates a NACHA file for your bank on each release.
+                </p>
+                <Switch isSelected={eft} onChange={setEft}>EFT enabled for this account</Switch>
+                <div style={{marginTop: 14, paddingTop: 14, borderTop: "1px solid #E1E1E1"}}>
+                  <Form labelPosition="top" maxWidth="100%">
+                    <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16}}>
+                      <TextField label="Routing number" value={routing} onChange={setRouting} description="9 digits, from your bank." />
+                      <TextField label="Account number" value={account} onChange={setAccount} />
+                      <TextField label="Confirm account number" value={confirm} onChange={setConfirm} isInvalid={isInvalid} errorMessage="Doesn't match account number." />
+                      <Picker label="Account type" selectedKey={acctType} onSelectionChange={(k) => k != null && setAcctType(String(k))}>
+                        <PickerItem id="checking">Checking</PickerItem>
+                        <PickerItem id="savings">Savings</PickerItem>
+                      </Picker>
+                    </div>
+                  </Form>
+                </div>
+              </div>
+            </div>
+            <div className="section-card">
+              <div className="section-head"><h3>Support</h3></div>
+              <div style={{padding: 18}}>
+                <p style={{margin: "0 0 12px", color: "#292929", fontSize: 14, lineHeight: 1.5}}>
+                  Issues with EFT setup or NACHA file generation?
+                </p>
+                <div style={{display: "flex", flexDirection: "column", gap: 10, fontSize: 14, color: "#292929"}}>
+                  <div className="num">(844) 267‑3541</div>
+                  <div>support@corelliansoft.com</div>
+                </div>
+                <div style={{marginTop: 16}}>
+                  <Button variant="primary" fillStyle="outline"><HelpCircle /></Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function PlaceholderScreen({name}) {
+      const title = name[0].toUpperCase() + name.slice(1);
+      return (
+        <>
+          <PageHeader title={title} screenLabel={title} crumbs={[{label: title}]} />
+          <p style={{color: "#505050"}}>This screen isn't part of the kit. Build it with the same S2 primitives used elsewhere — see <code>ui_kits/web_app_s2/</code> for the Vite-based, fully-styled, TableView-driven version.</p>
+        </>
+      );
+    }
+
+    /* ───────────────────────── App ───────────────────────── */
+
+    function App() {
+      const [route, setRoute] = useState({screen: "dashboard", periodId: null});
+      const nav = (screen) => setRoute({screen, periodId: null});
+      const openPeriod = (periodId) => setRoute({screen: "periodDetail", periodId});
+      let body;
+      if (route.screen === "dashboard")        body = <Dashboard onOpenPeriod={openPeriod} />;
+      else if (route.screen === "periods")     body = <Periods onOpenPeriod={openPeriod} />;
+      else if (route.screen === "periodDetail")body = <PeriodDetail periodId={route.periodId} onBack={() => nav("periods")} />;
+      else if (route.screen === "settings")    body = <SettingsScreen />;
+      else                                     body = <PlaceholderScreen name={route.screen} />;
+
+      return (
+        <Provider colorScheme="light" locale="en-US">
+          <div className="app-grid">
+            <TopBar />
+            <SideNav route={route} onNav={nav} />
+            <main className="app-main">{body}</main>
+          </div>
+        </Provider>
+      );
+    }
+
+    createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

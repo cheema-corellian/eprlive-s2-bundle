@@ -1,0 +1,408 @@
+/*
+ * BRO V2 — tokens.css
+ *
+ * Migrated from the legacy "EPR Live Design System" to the refreshed
+ * "EPRLive Spectrum Design System". The canonical token names are now
+ * the Spectrum 2 raw scales (--gray-*, --blue-*, --green-*, etc.) plus
+ * semantic roles (--background-base, --content-color-default, …).
+ *
+ * To avoid touching every inline style in app.jsx / variant-*.jsx,
+ * every legacy --epr-* token used inside BRO is kept as an alias that
+ * points at its new Spectrum-2 equivalent. The two coexist.
+ *
+ * Source: /projects/9d0248a5-…/colors_and_type.css (EPRLive Spectrum DS).
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap');
+
+/* ------------------------------------------------------------------ */
+/* Adobe Clean alias — Spectrum's internal CSS hard-codes              */
+/* `font-family: adobe-clean`. Aliasing it to Source Sans 3 makes      */
+/* every S2-style surface render with our open substitute.             */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'adobe-clean';
+  font-weight: 400; font-style: normal; font-display: swap;
+  src: local('Source Sans 3'), local('SourceSans3-Regular');
+}
+@font-face {
+  font-family: 'adobe-clean';
+  font-weight: 500; font-style: normal; font-display: swap;
+  src: local('Source Sans 3 Medium'), local('SourceSans3-Medium');
+}
+@font-face {
+  font-family: 'adobe-clean';
+  font-weight: 600; font-style: normal; font-display: swap;
+  src: local('Source Sans 3 SemiBold'), local('SourceSans3-SemiBold');
+}
+@font-face {
+  font-family: 'adobe-clean';
+  font-weight: 700; font-style: normal; font-display: swap;
+  src: local('Source Sans 3 Bold'), local('SourceSans3-Bold');
+}
+
+:root {
+  /* ================================================================ */
+  /* 1. Spectrum 2 raw palette (light)                                 */
+  /* ================================================================ */
+
+  /* Neutrals */
+  --gray-25:   rgb(255, 255, 255);
+  --gray-50:   rgb(248, 248, 248);
+  --gray-75:   rgb(243, 243, 243);
+  --gray-100:  rgb(233, 233, 233);
+  --gray-200:  rgb(225, 225, 225);
+  --gray-300:  rgb(218, 218, 218);
+  --gray-400:  rgb(198, 198, 198);
+  --gray-500:  rgb(143, 143, 143);
+  --gray-600:  rgb(113, 113, 113);
+  --gray-700:  rgb(80, 80, 80);
+  --gray-800:  rgb(41, 41, 41);
+  --gray-900:  rgb(19, 19, 19);
+  --gray-1000: rgb(0, 0, 0);
+
+  /* Blue — Spectrum 2 app accent */
+  --blue-100:  rgb(245, 249, 255);
+  --blue-200:  rgb(229, 240, 254);
+  --blue-300:  rgb(203, 226, 254);
+  --blue-400:  rgb(172, 207, 253);
+  --blue-500:  rgb(142, 185, 252);
+  --blue-700:  rgb(93, 137, 255);
+  --blue-800:  rgb(75, 117, 255);
+  --blue-900:  rgb(59, 99, 251);
+  --blue-1000: rgb(39, 77, 234);
+  --blue-1100: rgb(29, 62, 207);
+
+  /* Red — negative */
+  --red-100:  rgb(255, 246, 245);
+  --red-200:  rgb(255, 235, 232);
+  --red-300:  rgb(255, 214, 209);
+  --red-700:  rgb(255, 81, 61);
+  --red-800:  rgb(240, 56, 35);
+  --red-900:  rgb(215, 50, 32);
+  --red-1000: rgb(183, 40, 24);
+
+  /* Orange — notice */
+  --orange-100: rgb(255, 246, 231);
+  --orange-200: rgb(255, 236, 207);
+  --orange-300: rgb(255, 218, 158);
+  --orange-700: rgb(232, 106, 0);
+  --orange-800: rgb(212, 91, 0);
+  --orange-900: rgb(194, 78, 0);
+
+  /* Green — positive */
+  --green-100: rgb(237, 252, 241);
+  --green-200: rgb(215, 247, 225);
+  --green-300: rgb(173, 238, 197);
+  --green-700: rgb(11, 164, 93);
+  --green-800: rgb(7, 147, 85);
+  --green-900: rgb(5, 131, 78);
+
+  /* ================================================================ */
+  /* 2. Spectrum 2 semantic roles                                      */
+  /* ================================================================ */
+
+  --background-base:     var(--gray-25);
+  --background-layer-1:  var(--gray-50);
+  --background-layer-2:  #ffffff;
+  --background-elevated: #ffffff;
+
+  --content-color-default:  var(--gray-800);
+  --content-color-strong:   var(--gray-900);
+  --content-color-subdued:  var(--gray-700);
+  --content-color-muted:    var(--gray-600);
+  --content-color-disabled: var(--gray-400);
+
+  --border-color-default:  var(--gray-300);
+  --border-color-hover:    var(--gray-500);
+  --border-color-key:      var(--gray-800);
+  --border-color-disabled: var(--gray-200);
+
+  --accent-color-default: var(--blue-900);
+  --accent-color-hover:   var(--blue-1000);
+  --accent-color-down:    var(--blue-1100);
+
+  --positive-color:        var(--green-900);
+  --positive-color-subtle: var(--green-100);
+  --negative-color:        var(--red-900);
+  --negative-color-subtle: var(--red-100);
+  --notice-color:          var(--orange-900);
+  --notice-color-subtle:   var(--orange-100);
+  --informative-color:        var(--blue-900);
+  --informative-color-subtle: var(--blue-100);
+
+  --focus-indicator-color:     var(--blue-900);
+  --focus-indicator-thickness: 2px;
+  --focus-indicator-gap:       2px;
+
+  /* ================================================================ */
+  /* 3. Brand layer (marketing / chrome moments only)                   */
+  /* Per the new system, NEVER use these in product chrome.            */
+  /* BRO keeps the navy/amber as accents in the legacy logo only.      */
+  /* ================================================================ */
+  --epr-navy:        #1F3D7B;
+  --epr-navy-deep:   #152B57;
+  --epr-amber:       #FAA919;
+  --epr-amber-bright:#FFA624;
+  --epr-cream:       #FFF8EC;
+
+  /* ================================================================ */
+  /* 4. Fonts                                                          */
+  /* ================================================================ */
+  --font-sans:  'adobe-clean', 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-mono:  'Source Code Pro', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --font-weight-regular:  400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  /* Spectrum 2 type ramp */
+  --heading-xl-size: 36px; --heading-xl-lh: 45px;
+  --heading-lg-size: 27px; --heading-lg-lh: 33px;
+  --heading-md-size: 22px; --heading-md-lh: 27px;
+  --heading-sm-size: 18px; --heading-sm-lh: 22px;
+  --heading-xs-size: 16px; --heading-xs-lh: 19px;
+  --heading-xxs-size: 14px; --heading-xxs-lh: 17px;
+
+  --body-lg-size: 16px; --body-lg-lh: 24px;
+  --body-md-size: 14px; --body-md-lh: 21px;
+  --body-sm-size: 12px; --body-sm-lh: 18px;
+
+  --detail-md-size: 12px; --detail-md-lh: 15px;
+  --detail-sm-size: 11px; --detail-sm-lh: 13px;
+
+  /* ================================================================ */
+  /* 5. Spacing — Spectrum 2 medium scale                              */
+  /* ================================================================ */
+  --space-0:    0;
+  --space-25:   2px;
+  --space-50:   4px;
+  --space-75:   6px;
+  --space-100:  8px;
+  --space-150:  12px;
+  --space-200:  16px;
+  --space-250:  20px;
+  --space-300:  24px;
+  --space-400:  32px;
+  --space-500:  40px;
+  --space-600:  48px;
+  --space-700:  56px;
+  --space-800:  64px;
+
+  /* ================================================================ */
+  /* 6. Radii                                                          */
+  /* ================================================================ */
+  --radius-100: 2px;
+  --radius-200: 4px;
+  --radius-300: 8px;
+  --radius-400: 16px;
+  --radius-full: 9999px;
+
+  --border-width-100: 1px;
+  --border-width-200: 2px;
+
+  /* ================================================================ */
+  /* 7. Elevation                                                      */
+  /* ================================================================ */
+  --shadow-100: 0 1px 4px rgba(0, 0, 0, 0.10);
+  --shadow-200: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-300: 0 4px 16px rgba(0, 0, 0, 0.16);
+
+  /* ================================================================ */
+  /* 8. Shell sizing — refreshed per migration                         */
+  /* ================================================================ */
+  --epr-app-header-height: 64px;     /* was 56 in legacy shell */
+
+  /* ================================================================ */
+  /* 9. LEGACY ALIASES — old `--epr-*` names → new Spectrum tokens     */
+  /* These exist so legacy inline styles in app/variant files keep     */
+  /* working without a sweeping rewrite. Prefer the canonical tokens   */
+  /* above for any new code.                                           */
+  /* ================================================================ */
+
+  /* Type — legacy `font:` shorthand tokens */
+  --epr-font-sans: var(--font-sans);
+  --epr-font-mono: var(--font-mono);
+
+  --epr-font-heading-lg: 700 36px/1.25 var(--font-sans);
+  --epr-font-heading:    700 27px/1.22 var(--font-sans);
+  --epr-font-heading-sm: 700 22px/1.23 var(--font-sans);
+  --epr-font-heading-xs: 700 18px/1.22 var(--font-sans);
+
+  --epr-font-body:    400 14px/1.5 var(--font-sans);
+  --epr-font-body-sm: 400 12px/1.5 var(--font-sans);
+  --epr-font-ui:      400 14px/1.3 var(--font-sans);
+  --epr-font-ui-sm:   400 13px/1.3 var(--font-sans);
+  --epr-font-ui-xs:   400 12px/1.3 var(--font-sans);
+  --epr-font-code:    400 13px/1.4 var(--font-mono);
+
+  --epr-weight-normal: 400;
+  --epr-weight-bold:   700;
+
+  /* Grays */
+  --epr-gray-25:  var(--gray-25);
+  --epr-gray-50:  var(--gray-50);
+  --epr-gray-75:  var(--gray-75);
+  --epr-gray-100: var(--gray-100);
+  --epr-gray-200: var(--gray-200);
+  --epr-gray-300: var(--gray-300);
+  --epr-gray-400: var(--gray-400);
+  --epr-gray-500: var(--gray-500);
+  --epr-gray-600: var(--gray-600);
+  --epr-gray-700: var(--gray-700);
+  --epr-gray-800: var(--gray-800);
+  --epr-gray-900: var(--gray-900);
+
+  /* Accent — was Spectrum 1 blue (#147af3 family), now Spectrum 2 blue */
+  --epr-accent-100:  var(--blue-100);
+  --epr-accent-200:  var(--blue-200);
+  --epr-accent-300:  var(--blue-300);
+  --epr-accent-400:  var(--blue-400);
+  --epr-accent-500:  var(--blue-500);
+  --epr-accent-600:  var(--blue-700);
+  --epr-accent-700:  var(--blue-800);
+  --epr-accent-800:  var(--blue-900);    /* primary product accent */
+  --epr-accent-900:  var(--blue-1000);
+  --epr-accent-1000: var(--blue-1100);
+
+  /* Brand (legacy names) */
+  --epr-brand-navy:  var(--epr-navy);
+  --epr-brand-amber: var(--epr-amber);
+
+  /* Semantic scales */
+  --epr-positive-100: var(--green-100);
+  --epr-positive-200: var(--green-200);
+  --epr-positive-300: var(--green-300);
+  --epr-positive-400: var(--green-300);
+  --epr-positive-500: var(--green-700);
+  --epr-positive-700: var(--green-700);
+  --epr-positive-800: var(--green-800);
+  --epr-positive-900: var(--green-900);
+
+  --epr-notice-100: var(--orange-100);
+  --epr-notice-200: var(--orange-200);
+  --epr-notice-300: var(--orange-300);
+  --epr-notice-500: var(--orange-700);
+  --epr-notice-700: var(--orange-700);
+  --epr-notice-800: var(--orange-800);
+  --epr-notice-900: var(--orange-900);
+
+  --epr-negative-100: var(--red-100);
+  --epr-negative-200: var(--red-200);
+  --epr-negative-300: var(--red-300);
+  --epr-negative-500: var(--red-700);
+  --epr-negative-700: var(--red-800);
+  --epr-negative-800: var(--red-900);
+  --epr-negative-900: var(--red-1000);
+
+  --epr-informative-100:  var(--blue-100);
+  --epr-informative-200:  var(--blue-200);
+  --epr-informative-300:  var(--blue-300);
+  --epr-informative-500:  var(--blue-700);
+  --epr-informative-700:  var(--blue-900);
+  --epr-informative-800:  var(--blue-1000);
+  --epr-informative-900:  var(--blue-1100);
+  --epr-informative-1000: var(--blue-1100);
+
+  /* Surfaces (legacy) */
+  --epr-base:    var(--background-base);
+  --epr-layer-1: var(--background-layer-1);
+  --epr-layer-2: var(--background-layer-2);
+
+  /* Text (legacy) */
+  --epr-text-neutral:   var(--content-color-default);
+  --epr-text-heading:   var(--content-color-strong);
+  --epr-text-secondary: var(--content-color-subdued);
+  --epr-text-tertiary:  var(--content-color-muted);
+  --epr-text-disabled:  var(--content-color-disabled);
+  --epr-text-accent:    var(--accent-color-default);
+  --epr-text-positive:  var(--positive-color);
+  --epr-text-notice:    var(--notice-color);
+  --epr-text-negative:  var(--negative-color);
+
+  /* Borders (legacy) */
+  --epr-border-default: var(--border-color-default);
+  --epr-border-strong:  var(--gray-400);
+  --epr-border-subtle:  var(--gray-200);
+
+  /* Spacing (legacy) */
+  --epr-space-0:  0px;
+  --epr-space-2:  2px;
+  --epr-space-4:  4px;
+  --epr-space-8:  8px;
+  --epr-space-12: 12px;
+  --epr-space-16: 16px;
+  --epr-space-20: 20px;
+  --epr-space-24: 24px;
+  --epr-space-28: 28px;
+  --epr-space-32: 32px;
+  --epr-space-36: 36px;
+  --epr-space-40: 40px;
+  --epr-space-44: 44px;
+  --epr-space-48: 48px;
+  --epr-space-56: 56px;
+  --epr-space-64: 64px;
+
+  /* Radii (legacy) */
+  --epr-radius-sm:      var(--radius-100);
+  --epr-radius-default: var(--radius-200);
+  --epr-radius-lg:      var(--radius-300);
+  --epr-radius-full:    var(--radius-full);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark mode — driven by [data-color-scheme="dark"] on <html>          */
+/* Matches the new system's behavior; default is light.                */
+/* ------------------------------------------------------------------ */
+:root[data-color-scheme='dark'],
+[data-theme='dark'] {
+  --gray-25:  rgb(17, 17, 17);
+  --gray-50:  rgb(27, 27, 27);
+  --gray-75:  rgb(34, 34, 34);
+  --gray-100: rgb(44, 44, 44);
+  --gray-200: rgb(50, 50, 50);
+  --gray-300: rgb(57, 57, 57);
+  --gray-400: rgb(68, 68, 68);
+  --gray-500: rgb(109, 109, 109);
+  --gray-600: rgb(138, 138, 138);
+  --gray-700: rgb(175, 175, 175);
+  --gray-800: rgb(219, 219, 219);
+  --gray-900: rgb(242, 242, 242);
+
+  --blue-100: rgb(14, 23, 63);
+  --blue-700: rgb(52, 91, 248);
+  --blue-800: rgb(64, 105, 253);
+  --blue-900: rgb(86, 129, 255);
+
+  --background-base:     var(--gray-50);
+  --background-layer-1:  var(--gray-75);
+  --background-layer-2:  var(--gray-100);
+  --background-elevated: var(--gray-200);
+}
+
+/* ------------------------------------------------------------------ */
+/* Baseline element styles                                            */
+/* ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--body-md-size);
+  line-height: var(--body-md-lh);
+  color: var(--content-color-default);
+  background-color: var(--background-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 { font: 700 36px/1.25 var(--font-sans); color: var(--content-color-strong); margin: 0; }
+h2 { font: 700 27px/1.22 var(--font-sans); color: var(--content-color-strong); margin: 0; }
+h3 { font: 700 22px/1.23 var(--font-sans); color: var(--content-color-strong); margin: 0; }
+h4 { font: 700 18px/1.22 var(--font-sans); color: var(--content-color-strong); margin: 0; }
+h5 { font: 700 16px/1.19 var(--font-sans); color: var(--content-color-strong); margin: 0; }
+
+p     { margin: 0; font: 400 14px/1.5 var(--font-sans); }
+small { font: 400 12px/1.5 var(--font-sans); color: var(--content-color-subdued); }
+code, pre, .epr-mono { font-family: var(--font-mono); }

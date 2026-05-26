@@ -1,0 +1,204 @@
+/* EPRLive web app kit — minimal layout-only CSS.
+   All component styling comes from real React Spectrum 2 (loaded via CDN).
+   This file ONLY handles the chrome layout (sidebar + topbar) and page padding —
+   things outside the S2 component surface.
+
+   IMPORTANT: do NOT use this file to style buttons, fields, tables, status
+   pills, alerts, etc. Those are real S2 components and bring their own styles.
+*/
+
+/* Force light theme — page.css honors data-color-scheme but the iframe's
+   prefers-color-scheme: dark would otherwise win in some environments. */
+html[data-color-scheme="light"] {
+  background: #FFFFFF;
+  color: #131313;
+  color-scheme: light;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: adobe-clean, "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+
+/* App shell — a 240×56 chrome grid */
+.app-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: 56px 1fr;
+  height: 100vh;
+  min-height: 600px;
+}
+
+.app-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid #E1E1E1;
+  background: #FFFFFF;
+  z-index: 2;
+}
+.app-topbar .brand { display: flex; align-items: center; min-width: 224px; }
+.app-topbar .brand img { height: 22px; display: block; }
+.app-topbar .grow { flex: 1; }
+.app-topbar .avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #4B75FF; color: white;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  margin-left: 4px;
+}
+
+.app-sidenav {
+  background: #FFFFFF;
+  border-right: 1px solid #E1E1E1;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+.app-sidenav .nav-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #717171;
+  padding: 12px 12px 6px;
+}
+.app-sidenav .nav-rows { display: flex; flex-direction: column; gap: 2px; }
+/* The ActionButton already handles its own visuals; we just need full-width
+   alignment and an "active" treatment. The active row sits inside a
+   transparent container that the ActionButton paints, so we tint a wrapper. */
+.app-sidenav .nav-row .as-action button { width: 100%; justify-content: flex-start !important; }
+
+.app-main {
+  padding: 24px 32px;
+  overflow-y: auto;
+  min-width: 0;
+  background: #FFFFFF;
+}
+.app-main .page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E1E1E1;
+}
+.app-main .page-header h1 {
+  font-size: 27px;
+  line-height: 33px;
+  font-weight: 700;
+  color: #131313;
+  margin: 0;
+}
+.app-main .page-header .crumbs {
+  font-size: 12px;
+  color: #505050;
+  margin-bottom: 4px;
+}
+.app-main .actions { display: flex; gap: 8px; align-items: center; }
+
+/* Generic stat / shell card — layout container only. The DATA inside uses
+   S2 typography conventions but we render it with native h/p tags + tokens. */
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E1E1E1;
+  border-radius: 8px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.stat-card .label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #505050;
+}
+.stat-card .value {
+  font-family: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  color: #131313;
+  line-height: 1.1;
+}
+.stat-card .delta {
+  font-size: 12px;
+  color: #505050;
+}
+.stat-card .delta.up { color: #036E45; }
+.stat-card .delta.down { color: #B72818; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+
+/* Static-HTML table fallback. The CDN demo can't render TableView (collection
+   builder needs the bundler). Visuals are intentionally minimal — not trying
+   to fake S2's TableView styling. */
+.static-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.static-table thead th { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #505050; text-align: left; padding: 10px 16px; border-bottom: 1px solid #DADADA; background: #F8F8F8; }
+.static-table tbody td { padding: 12px 16px; border-bottom: 1px solid #E1E1E1; color: #131313; vertical-align: middle; }
+.static-table tbody tr { cursor: pointer; }
+.static-table tbody tr:hover td { background: #F8F8F8; }
+.static-table tbody tr.is-selected td { background: #E5F0FE; }
+.static-table .num, .static-table td.num { font-family: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Sidebar nav row — native button styled minimally. */
+.app-sidenav .nav-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: #131313;
+  text-align: left;
+  cursor: pointer;
+}
+.app-sidenav .nav-row:hover { background: #F3F3F3; }
+.app-sidenav .nav-row.is-active { background: #E5F0FE; color: #1D3ECF; font-weight: 700; }
+.app-sidenav .nav-row svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.section-card {
+  background: #FFFFFF;
+  border: 1px solid #E1E1E1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.section-card .section-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid #E1E1E1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.section-card .section-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #131313;
+  margin: 0;
+}
+.section-card .section-foot {
+  padding: 12px 18px;
+  border-top: 1px solid #E1E1E1;
+  background: #F8F8F8;
+  font-size: 13px;
+  color: #505050;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Helpers */
+.row { display: flex; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-24 { gap: 24px; }
+.mono { font-family: "Source Code Pro", ui-monospace, monospace; font-variant-numeric: tabular-nums; }

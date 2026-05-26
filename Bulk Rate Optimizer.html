@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-background="base">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bulk Rate Optimizer — EPRLive</title>
+<!--
+  Pre-hydration color-scheme init (per EPRLive Spectrum DS migration step 3).
+  Reads `eprlive-color-scheme` from localStorage and defaults to "light".
+  The Provider below reads `documentElement.dataset.colorScheme` so this
+  decides initial theme without flicker.
+-->
+<script>
+  (function () {
+    try {
+      var cs = localStorage.getItem('eprlive-color-scheme');
+      document.documentElement.dataset.colorScheme =
+        (cs === 'light' || cs === 'dark') ? cs : 'light';
+    } catch (e) {}
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href="bro/epr_logo_sm.svg" />
+
+<!-- Real S2 page-level theming (CSS-variable :root). Must load BEFORE styles.css
+     so our overrides in tokens.css/styles.css win where intentional. -->
+<link rel="stylesheet" href="https://esm.sh/@react-spectrum/s2@1.3.0/page.css" />
+<link rel="stylesheet" href="bro/styles.css" />
+
+<!-- Importmap mirrors the EPRLive CDN-kit reference. The Path-B starting set:
+     React + ReactDOM, Provider, Button, ActionButton, Badge, plus the two
+     icons used by the chrome (HelpCircle, Bell). Variant editors keep their
+     hand-rolled SVG icons — see HANDOFF §5 and the rationale in the summary. -->
+<script type="importmap">
+{
+  "imports": {
+    "react":             "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom":         "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+    "react-dom/client":  "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+
+    "@react-spectrum/s2/Provider":      "https://esm.sh/@react-spectrum/s2@1.3.0/Provider?deps=react@18.3.1,react-dom@18.3.1",
+    "@react-spectrum/s2/Button":        "https://esm.sh/@react-spectrum/s2@1.3.0/Button?deps=react@18.3.1,react-dom@18.3.1",
+    "@react-spectrum/s2/ActionButton":  "https://esm.sh/@react-spectrum/s2@1.3.0/ActionButton?deps=react@18.3.1,react-dom@18.3.1",
+    "@react-spectrum/s2/Badge":         "https://esm.sh/@react-spectrum/s2@1.3.0/Badge?deps=react@18.3.1,react-dom@18.3.1",
+
+    "@react-spectrum/s2/icons/HelpCircle":"https://esm.sh/@react-spectrum/s2@1.3.0/icons/HelpCircle?deps=react@18.3.1",
+    "@react-spectrum/s2/icons/Bell":      "https://esm.sh/@react-spectrum/s2@1.3.0/icons/Bell?deps=react@18.3.1"
+  }
+}
+</script>
+
+<!-- Babel standalone 7.26.4 — newer versions hit a `targets["esmodules"]`
+     boolean-type bug with data-type="module". Per HANDOFF §5.1. -->
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Data: plain script, no JSX. Runs synchronously before module scripts. -->
+<script src="bro/data.js"></script>
+
+<!-- Every .jsx becomes a Babel module. Module scripts are deferred, so the
+     mount script's requestAnimationFrame poll guarantees all window globals
+     are registered before <BroApp /> renders. -->
+<script type="text/babel" data-type="module" data-presets="react" src="bro/components.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/scope-step.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/review-step.jsx"></script>
+
+<!-- Editing variants -->
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-1-pinned-inspector.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-2-stacked.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-3-variance-canvas.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-4-pivot-matrix.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-5-query-bar.jsx"></script>
+<script type="text/babel" data-type="module" data-presets="react" src="bro/variant-6-copilot.jsx"></script>
+
+<!-- App -->
+<script type="text/babel" data-type="module" data-presets="react" src="bro/app.jsx"></script>
+
+<!-- Mount: real S2 Provider wrapping the BroApp. -->
+<script type="text/babel" data-type="module" data-presets="react">
+  import React from "react";
+  import {createRoot} from "react-dom/client";
+  import {Provider} from "@react-spectrum/s2/Provider";
+
+  function tryMount() {
+    // Check every window.* dependency before rendering. text/babel + data-type=module
+    // scripts can execute out of document order under Babel-standalone, so any of
+    // these may still be undefined when an earlier check passes.
+    const ready = window.BroApp
+      && window.TopNav && window.Btn && window.Badge && window.Icon
+      && window.Stepper && window.Checkbox && window.fmt
+      && window.ScopeStep && window.ReviewStep && window.SuccessStep
+      && window.PatternField && window.MiniInput
+      && window.VariantPinnedInspector && window.VariantStackedBenefits
+      && window.VariantVarianceCanvas  && window.VariantPivotMatrix
+      && window.VariantQueryBar        && window.VariantCopilotStream;
+    if (ready) {
+      const BroApp = window.BroApp;
+      const colorScheme = document.documentElement.dataset.colorScheme === "dark" ? "dark" : "light";
+      const root = createRoot(document.getElementById("root"));
+      root.render(
+        <Provider colorScheme={colorScheme} locale="en-US">
+          <BroApp />
+        </Provider>
+      );
+    } else {
+      requestAnimationFrame(tryMount);
+    }
+  }
+  tryMount();
+</script>
+</body>
+</html>
