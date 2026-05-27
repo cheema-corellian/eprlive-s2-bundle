@@ -24,35 +24,20 @@
       6. If Block B.0 reported external CDN fetches blocked, switch to
          Option B (inline the bundle as a base64 data URL — see plan §3.2.6).
 
-    REACT 19 UMD URLS — KNOWN GAP.
-
-    Block A Q3 resolved that Mode 3 uses React 19 (not React 18.3.1). The
-    plan-text below substitutes React 19 jsDelivr URLs. HOWEVER: as of
-    the React 19.x stable releases on npm, the React team REMOVED the
-    pre-built UMD files (formerly at `react@<v>/umd/react.production.min.js`).
-    Both jsDelivr and unpkg therefore return 404 on the URLs listed below.
-
-    The plan author / executor MUST resolve one of these before running
-    the spike:
-      (a) Build / vendor a React 19 UMD bundle locally and host it next
-          to the S2 trio (e.g. assets/react.production.min.js,
-          assets/react-dom.production.min.js).
-      (b) Use a community-maintained R19 UMD (e.g. via a small wrapper
-          that re-exports from cjs/react.production.js into globals).
-      (c) Pin React back to 18.3.1 (overriding Block A Q3) and use the
-          18.3.1 UMD that IS hosted on jsDelivr.
-
-    Currently the URLs below correspond to option (a)'s naming scheme but
-    point at the no-longer-published official react@19 UMDs. Treat the
-    React 19 script tags as ANOTHER PLACEHOLDER until the user resolves
-    this gap.
+    React 19 is bundled INSIDE s2-bundle.umd.js (Block A Q3 follow-up:
+    React 19 has no official UMD build). No separate React/ReactDOM
+    <script> tags are required — pull React and ReactDOM off window.S2.
   -->
 
-  <!-- Phase 0.0 diagnostic: captured BEFORE any user script runs. -->
+  <!-- Phase 0.0 diagnostic: captured BEFORE any user script runs.
+       reactAtHead checks whether Claude Design pre-injects React on its
+       own; if it does, our bundled React 19 may conflict (the rendering
+       script below uses S2.React, not window.React, so a conflicting
+       host React would not be silently picked up). -->
   <script>
     window.__SPIKE_DIAG__ = {
-      reactVersionAtHead: typeof React,           // expect "undefined" per A2
-      reactDomVersionAtHead: typeof ReactDOM,
+      reactAtHead: typeof window.React,           // expect "undefined" per A2
+      reactDomAtHead: typeof window.ReactDOM,
       consoleErrors: []
     };
     var origErr = console.error.bind(console);
@@ -76,17 +61,13 @@
   <div id="diag" style="font-family: monospace; padding: 16px; background: #fffae0; border: 2px solid #c80; white-space: pre-wrap;">Loading...</div>
   <div id="root"></div>
 
-  <!-- React 19 UMD — see "KNOWN GAP" comment above. -->
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@19/umd/react.production.min.js"></script>
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@19/umd/react-dom.production.min.js"></script>
-
-  <!-- The S2 bundle. -->
+  <!-- The S2 bundle. Bundles React 19 + ReactDOM + S2; everything is
+       reachable via window.S2.* . -->
   <script src="<S2_BUNDLE_UMD_URL>"></script>
 
   <!-- Render the sample + populate diagnostic. -->
   <script>
     (function () {
-      var root = ReactDOM.createRoot(document.getElementById('root'));
       var S2 = window.S2 || {};
       var Provider = S2.Provider,
           Button = S2.Button,
@@ -96,7 +77,9 @@
           Picker = S2.Picker,
           PickerItem = S2.PickerItem,
           DialogTrigger = S2.DialogTrigger,
-          Dialog = S2.Dialog;
+          Dialog = S2.Dialog,
+          React = S2.React,
+          ReactDOM = S2.ReactDOM;
 
       var h = React.createElement;
       var sample = h(Provider, { colorScheme: 'light' },
@@ -122,18 +105,19 @@
         )
       );
 
+      var root = ReactDOM.createRoot(document.getElementById('root'));
       root.render(sample);
 
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         var D = window.__SPIKE_DIAG__;
-        D.reactVersion = React && React.version;
-        D.reactDomVersion = ReactDOM && (ReactDOM.version || 'unknown');
-        D.createRootIsFunction = typeof (ReactDOM && ReactDOM.createRoot) === 'function';
         D.s2GlobalType = typeof window.S2;
         D.s2GlobalKeys = window.S2 ? Object.keys(window.S2).sort() : [];
+        D.s2React = typeof (S2 && S2.React);
+        D.s2ReactVersion = (S2 && S2.React && S2.React.version) || null;
+        D.createRootIsFunction = typeof (ReactDOM && ReactDOM.createRoot) === 'function';
 
         // Per Block A Q3 / spec change: React 19, not 18.3.1.
-        D.reactVersionOk = !!(D.reactVersion && D.reactVersion.indexOf('19.') === 0);
+        D.reactVersionOk = !!(D.s2ReactVersion && D.s2ReactVersion.indexOf('19.') === 0);
 
         var btn = document.getElementById('sample-btn');
         D.buttonComputedBg = btn ? getComputedStyle(btn).backgroundColor : 'NO_BUTTON';

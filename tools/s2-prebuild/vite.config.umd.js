@@ -29,8 +29,8 @@ export default defineConfig({
       // import `react/jsx-runtime` directly. @vitejs/plugin-react's classic
       // runtime only affects our own sources, not node_modules. Aliasing
       // react/jsx-runtime to our shim guarantees the runtime calls into
-      // the externalised React global at runtime — no transitive React
-      // internals get bundled.
+      // bundled React via `import { createElement } from 'react'` rather
+      // than dragging a second copy of the runtime in.
       'react/jsx-runtime': shimPath,
       'react/jsx-dev-runtime': shimPath,
     },
@@ -48,16 +48,11 @@ export default defineConfig({
       fileName: () => 's2-bundle.umd.js',
     },
     rollupOptions: {
-      // react/jsx-runtime is deliberately NOT external — the shim above is
-      // bundled in and calls the React global.
-      external: ['react', 'react-dom', 'react-dom/client'],
-      output: {
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-          'react-dom/client': 'ReactDOM',
-        },
-      },
+      // React 19 has no UMD build; bundle React inside the S2 IIFE so
+      // consumers load a single self-contained <script>. React, ReactDOM,
+      // and react-dom/client are NOT external — they get bundled and are
+      // re-exposed via window.S2.React / window.S2.ReactDOM (see umd-entry.js).
+      external: [],
     },
   },
 });

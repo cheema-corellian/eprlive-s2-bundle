@@ -21,7 +21,8 @@ count=$(find "$ASSETS" -maxdepth 1 -name '*.umd.js' | wc -l)
 [ "$count" = "1" ] || fail "expected exactly 1 UMD JS file, found $count"
 
 # Assertion 2: the bundle assigns to the S2 global. Rollup's IIFE output
-# with lib.name='S2' produces `var S2 = (function (exports, React) {...})({}, React);`.
+# with lib.name='S2' produces `var S2 = (function (exports) {...})({});`
+# (no React parameter now that React is bundled, not external).
 # We assert on the global-shape, NOT the file's first character (which
 # can validly be `var` or `!` or `(` depending on Rollup version).
 grep -qE '(^|[[:space:]])var[[:space:]]+S2[[:space:]]*=' "$UMD" \
@@ -29,7 +30,8 @@ grep -qE '(^|[[:space:]])var[[:space:]]+S2[[:space:]]*=' "$UMD" \
   || fail "bundle does not assign to S2 global (no 'var S2 =' or 'window.S2 =' found)"
 
 # Assertion 3: no `react/jsx-runtime` reference (Finding 2 / A8 — shim
-# must have intercepted it).
+# must have intercepted it). Even though React is bundled, the shim still
+# owns the jsx runtime so we get exactly one runtime, not two.
 if grep -qE "(require|from)[[:space:]]*\([\"']react/jsx-runtime[\"']" "$UMD"; then
   fail "bundle still references react/jsx-runtime — shim alias misconfigured"
 fi
@@ -37,18 +39,17 @@ if grep -qE "from[[:space:]]+[\"']react/jsx-runtime[\"']" "$UMD"; then
   fail "bundle still imports react/jsx-runtime — shim alias misconfigured"
 fi
 
-# Assertion 4: only declared externals appear as bare require/import targets.
-# Allowed: react, react-dom, react-dom/client. Forbidden: anything else.
-declared='react|react-dom|react-dom/client'
-bad=$(grep -oE "require\([\"'][^\"']+[\"']\)" "$UMD" \
-       | sed -E "s/require\([\"']([^\"']+)[\"']\)/\1/" \
-       | grep -vE "^($declared)$" || true)
-if [ -n "$bad" ]; then
-  fail "unexpected bare requires: $bad"
+# Assertion 4: no bare imports of React anywhere — React is bundled, not
+# external. React 19 has no UMD build, so there must be no remaining
+# `require('react')` / `from 'react'` / `from 'react-dom'` /
+# `from 'react-dom/client'` in the emitted IIFE.
+if grep -qE "(require|from)[[:space:]]*[(\"' ][\"']react(-dom(/client)?)?[\"']" "$UMD"; then
+  fail "bundle still has bare imports of react/react-dom — should be bundled, not external"
 fi
 
 # Assertion 5: bundle size in plausible range. Lower bound depends on phase:
-# Phase 0.1 subset spike is ~0.5–2 MB; full fixture (Phase 1) is ~1.5–3 MB.
+# Phase 0.1 subset spike with React 19 bundled is ~0.6–2 MB; full fixture
+# (Phase 1) is ~1.6–3 MB. React 19 adds ~150 KB raw / ~50 KB gzipped.
 size=$(stat -c%s "$UMD" 2>/dev/null || stat -f%z "$UMD")
 echo "Bundle size: $size bytes ($((size / 1024)) KB)"
 [ "$size" -gt 200000 ] && [ "$size" -lt 5000000 ] \

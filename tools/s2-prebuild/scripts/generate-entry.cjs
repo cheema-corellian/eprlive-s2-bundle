@@ -34,14 +34,24 @@ function main() {
   lines.push('// Vite\'s `build.lib.name: \'S2\'` assigns every named export below to');
   lines.push('// window.S2.* under IIFE format.');
   lines.push('//');
+  lines.push('// React 19 has no official UMD build, so React and ReactDOM are bundled');
+  lines.push('// into this entry alongside S2 and re-exported on window.S2 so consumers');
+  lines.push('// reach them through the same namespace (window.S2.React,');
+  lines.push('// window.S2.ReactDOM). See MODE3_IMPLEMENTATION_PLAN.md Block A Q3 follow-up.');
+  lines.push('//');
   lines.push('// To add a component: edit supported-components.json, then run');
   lines.push('//   `npm run build` (which invokes scripts/generate-entry.cjs).');
+  lines.push('');
+  lines.push("import * as React from 'react';");
+  lines.push("import * as ReactDOM from 'react-dom/client';");
   lines.push('');
   lines.push('export {');
   for (const n of names) {
     lines.push(`  ${n},`);
   }
   lines.push("} from '@react-spectrum/s2';");
+  lines.push('');
+  lines.push('export { React, ReactDOM };');
   lines.push('');
 
   const out = lines.join('\n');
