@@ -1,0 +1,63 @@
+// vite.config.umd.js — emits assets/s2-bundle.umd.js (IIFE / window.S2.*).
+//
+// Plan refs:
+//   - MODE3_IMPLEMENTATION_PLAN.md §3.2.2 (UMD/IIFE build config)
+//   - Block A Q3 (React 19 runtime; no overrides/resolutions needed)
+//   - Peer-review Finding 2 / A8 (react/jsx-runtime shim)
+//   - Peer-review Finding 3 (macros.vite() before react())
+
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import macros from 'unplugin-parcel-macros';
+import react from '@vitejs/plugin-react';
+
+const shimPath = fileURLToPath(new URL('./src/shim/jsx-runtime.js', import.meta.url));
+
+export default defineConfig({
+  plugins: [
+    // Order matters (peer-review Finding 3): macros run first so they can
+    // hoist the parcel-macros transforms on S2's dist files; the React
+    // plugin then transforms our own JSX sources (classic runtime).
+    macros.vite(),
+    react({ jsxRuntime: 'classic' }),
+  ],
+
+  resolve: {
+    alias: {
+      // Peer-review Finding 2 / A8:
+      // S2's published dist files (e.g. @react-spectrum/s2/dist/private/Button.mjs)
+      // import `react/jsx-runtime` directly. @vitejs/plugin-react's classic
+      // runtime only affects our own sources, not node_modules. Aliasing
+      // react/jsx-runtime to our shim guarantees the runtime calls into
+      // the externalised React global at runtime — no transitive React
+      // internals get bundled.
+      'react/jsx-runtime': shimPath,
+      'react/jsx-dev-runtime': shimPath,
+    },
+  },
+
+  build: {
+    outDir: '../../assets',
+    emptyOutDir: false,
+    cssCodeSplit: false,
+    sourcemap: false,
+    lib: {
+      entry: 'src/umd-entry.js',
+      formats: ['iife'],
+      name: 'S2',
+      fileName: () => 's2-bundle.umd.js',
+    },
+    rollupOptions: {
+      // react/jsx-runtime is deliberately NOT external — the shim above is
+      // bundled in and calls the React global.
+      external: ['react', 'react-dom', 'react-dom/client'],
+      output: {
+        globals: {
+          react: 'React',
+          'react-dom': 'ReactDOM',
+          'react-dom/client': 'ReactDOM',
+        },
+      },
+    },
+  },
+});

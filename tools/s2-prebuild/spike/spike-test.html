@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EPRLive Mode 3 spike — diagnostic (Phase 0.1)</title>
+
+  <!--
+    THREE URL PLACEHOLDERS BELOW.
+
+    The S2 trio (s2-page.css, s2-bundle.css, s2-bundle.umd.js) are produced by
+    `npm run build` in tools/s2-prebuild/ and committed under assets/. They
+    do NOT have stable public URLs until Block C/D is complete. The plan
+    §3.2.6 specifies the substitution sequence:
+
+      1. Run the build, commit the three artifacts under assets/.
+      2. Push the worktree branch to GitHub (Block D / Phase 2).
+      3. Capture the commit SHA.
+      4. Replace <S2_PAGE_CSS_URL>, <S2_BUNDLE_CSS_URL>, <S2_BUNDLE_UMD_URL>
+         with their jsDelivr GitHub-pass-through URLs:
+           https://cdn.jsdelivr.net/gh/<org>/<repo>@<sha>/assets/s2-page.css
+           https://cdn.jsdelivr.net/gh/<org>/<repo>@<sha>/assets/s2-bundle.css
+           https://cdn.jsdelivr.net/gh/<org>/<repo>@<sha>/assets/s2-bundle.umd.js
+      5. Verify each URL returns 200 via `curl -I` before Block B.1.
+      6. If Block B.0 reported external CDN fetches blocked, switch to
+         Option B (inline the bundle as a base64 data URL — see plan §3.2.6).
+
+    REACT 19 UMD URLS — KNOWN GAP.
+
+    Block A Q3 resolved that Mode 3 uses React 19 (not React 18.3.1). The
+    plan-text below substitutes React 19 jsDelivr URLs. HOWEVER: as of
+    the React 19.x stable releases on npm, the React team REMOVED the
+    pre-built UMD files (formerly at `react@<v>/umd/react.production.min.js`).
+    Both jsDelivr and unpkg therefore return 404 on the URLs listed below.
+
+    The plan author / executor MUST resolve one of these before running
+    the spike:
+      (a) Build / vendor a React 19 UMD bundle locally and host it next
+          to the S2 trio (e.g. assets/react.production.min.js,
+          assets/react-dom.production.min.js).
+      (b) Use a community-maintained R19 UMD (e.g. via a small wrapper
+          that re-exports from cjs/react.production.js into globals).
+      (c) Pin React back to 18.3.1 (overriding Block A Q3) and use the
+          18.3.1 UMD that IS hosted on jsDelivr.
+
+    Currently the URLs below correspond to option (a)'s naming scheme but
+    point at the no-longer-published official react@19 UMDs. Treat the
+    React 19 script tags as ANOTHER PLACEHOLDER until the user resolves
+    this gap.
+  -->
+
+  <!-- Phase 0.0 diagnostic: captured BEFORE any user script runs. -->
+  <script>
+    window.__SPIKE_DIAG__ = {
+      reactVersionAtHead: typeof React,           // expect "undefined" per A2
+      reactDomVersionAtHead: typeof ReactDOM,
+      consoleErrors: []
+    };
+    var origErr = console.error.bind(console);
+    console.error = function () {
+      window.__SPIKE_DIAG__.consoleErrors.push(
+        Array.prototype.slice.call(arguments).map(String).join(' ')
+      );
+      origErr.apply(null, arguments);
+    };
+  </script>
+
+  <link rel="stylesheet" href="<S2_PAGE_CSS_URL>">
+  <link rel="stylesheet" href="<S2_BUNDLE_CSS_URL>">
+
+  <!-- Pre-hydration color scheme (matches Mode 1 / Mode 2 conventions). -->
+  <script>
+    document.documentElement.setAttribute('data-color-scheme', 'light');
+  </script>
+</head>
+<body>
+  <div id="diag" style="font-family: monospace; padding: 16px; background: #fffae0; border: 2px solid #c80; white-space: pre-wrap;">Loading...</div>
+  <div id="root"></div>
+
+  <!-- React 19 UMD — see "KNOWN GAP" comment above. -->
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@19/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@19/umd/react-dom.production.min.js"></script>
+
+  <!-- The S2 bundle. -->
+  <script src="<S2_BUNDLE_UMD_URL>"></script>
+
+  <!-- Render the sample + populate diagnostic. -->
+  <script>
+    (function () {
+      var root = ReactDOM.createRoot(document.getElementById('root'));
+      var S2 = window.S2 || {};
+      var Provider = S2.Provider,
+          Button = S2.Button,
+          MenuTrigger = S2.MenuTrigger,
+          Menu = S2.Menu,
+          MenuItem = S2.MenuItem,
+          Picker = S2.Picker,
+          PickerItem = S2.PickerItem,
+          DialogTrigger = S2.DialogTrigger,
+          Dialog = S2.Dialog;
+
+      var h = React.createElement;
+      var sample = h(Provider, { colorScheme: 'light' },
+        h('div', { style: { padding: 16, display: 'flex', gap: 16, flexDirection: 'column' } },
+          h(Button, { id: 'sample-btn', variant: 'accent' }, 'Sample Button'),
+          h(MenuTrigger, null,
+            h(Button, { id: 'menu-trigger-btn' }, 'Open Menu'),
+            h(Menu, null,
+              h(MenuItem, { id: 'mi1' }, 'Item 1'),
+              h(MenuItem, { id: 'mi2' }, 'Item 2')
+            )
+          ),
+          h(Picker, { label: 'Choose', id: 'sample-picker' },
+            h(PickerItem, { id: 'p1' }, 'Option 1'),
+            h(PickerItem, { id: 'p2' }, 'Option 2')
+          ),
+          h(DialogTrigger, null,
+            h(Button, { id: 'dialog-trigger-btn' }, 'Open Dialog'),
+            h(Dialog, null, function (props) {
+              return h('div', null, 'Hello dialog');
+            })
+          )
+        )
+      );
+
+      root.render(sample);
+
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var D = window.__SPIKE_DIAG__;
+        D.reactVersion = React && React.version;
+        D.reactDomVersion = ReactDOM && (ReactDOM.version || 'unknown');
+        D.createRootIsFunction = typeof (ReactDOM && ReactDOM.createRoot) === 'function';
+        D.s2GlobalType = typeof window.S2;
+        D.s2GlobalKeys = window.S2 ? Object.keys(window.S2).sort() : [];
+
+        // Per Block A Q3 / spec change: React 19, not 18.3.1.
+        D.reactVersionOk = !!(D.reactVersion && D.reactVersion.indexOf('19.') === 0);
+
+        var btn = document.getElementById('sample-btn');
+        D.buttonComputedBg = btn ? getComputedStyle(btn).backgroundColor : 'NO_BUTTON';
+
+        function probeOpen(triggerId, expectedPortalSelector, key) {
+          return new Promise(function (resolve) {
+            try {
+              var trigger = document.getElementById(triggerId);
+              if (!trigger) { D[key] = 'NO_TRIGGER'; resolve(); return; }
+              trigger.click();
+              setTimeout(function () {
+                var portal = document.querySelector(expectedPortalSelector);
+                D[key] = !!portal;
+                document.body.click();
+                resolve();
+              }, 100);
+            } catch (e) {
+              D[key] = 'ERROR: ' + e.message;
+              resolve();
+            }
+          });
+        }
+
+        Promise.resolve()
+          .then(function () { return probeOpen('menu-trigger-btn', '[role="menu"]', 'menuTriggerOpens'); })
+          .then(function () { return probeOpen('dialog-trigger-btn', '[role="dialog"]', 'dialogOpens'); })
+          .then(function () {
+            try {
+              var picker = document.querySelector('#sample-picker button, #sample-picker [role="button"]');
+              if (picker) picker.click();
+              setTimeout(function () {
+                D.pickerOpens = !!document.querySelector('[role="listbox"]');
+                document.getElementById('diag').textContent = JSON.stringify(D, null, 2);
+              }, 100);
+            } catch (e) {
+              D.pickerOpens = 'ERROR: ' + e.message;
+              document.getElementById('diag').textContent = JSON.stringify(D, null, 2);
+            }
+          });
+      }); });
+    })();
+  </script>
+</body>
+</html>

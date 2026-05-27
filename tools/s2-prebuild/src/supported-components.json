@@ -1,0 +1,22 @@
+{
+  "version": "1",
+  "phase": "0.1",
+  "notes": [
+    "Single source of truth for what's on window.S2 and what fixture.eprlive.jsx renders.",
+    "umd-entry.js is generated from this file via scripts/generate-entry.cjs.",
+    "check-coverage.cjs asserts manifest <-> umd-entry exports and manifest <-> fixture renders stay in sync.",
+    "Phase 0.1 scope: the minimum subset needed to verify A5 (collection-builder components survive IIFE).",
+    "Phase 1 expands this list to the full EPRLive surface: add ActionButton, Badge, Checkbox, and the EPRLive icons (HelpCircle, Bell, ...) per MODE3_IMPLEMENTATION_PLAN.md §4.1."
+  ],
+  "components": [
+    { "name": "Provider",      "kind": "wrapper",             "variants": ["light", "dark"] },
+    { "name": "Button",        "kind": "leaf",                "variants": ["accent", "secondary", "negative"], "sizes": ["default", "S"] },
+    { "name": "MenuTrigger",   "kind": "collection-trigger",  "pairsWith": "Menu" },
+    { "name": "Menu",          "kind": "wrapper" },
+    { "name": "MenuItem",      "kind": "collection-item" },
+    { "name": "Picker",        "kind": "collection-trigger",  "pairsWith": "PickerItem" },
+    { "name": "PickerItem",    "kind": "collection-item" },
+    { "name": "DialogTrigger", "kind": "wrapper" },
+    { "name": "Dialog",        "kind": "leaf" }
+  ]
+}

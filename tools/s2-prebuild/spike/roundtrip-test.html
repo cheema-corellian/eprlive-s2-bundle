@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPRLive Mode 3 spike — round-trip ingestion (Phase 0.0)</title>
+
+  <!-- External stylesheet (water.css from jsDelivr) — verifies cross-origin <link>. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.min.css">
+
+  <!-- Capture window.onerror immediately so we see anything from external scripts. -->
+  <script>
+    (function () {
+      window.__errors__ = [];
+      window.addEventListener('error', function (e) {
+        window.__errors__.push(
+          (e && e.message) ? e.message :
+          (e && e.error && e.error.message) ? e.error.message :
+          String(e)
+        );
+        var log = document.getElementById('error-log');
+        if (log) log.textContent = window.__errors__.join('\n');
+      });
+    })();
+  </script>
+</head>
+<body>
+  <h1>EPRLive Mode 3 round-trip test</h1>
+  <p>
+    This page tests whether Claude Design preserves arbitrary user HTML
+    (inline scripts, external scripts, external stylesheets) round-trip
+    through ingestion and export. See
+    <code>MODE3_IMPLEMENTATION_PLAN.md</code> §3.1, Block B.0.
+  </p>
+
+  <ul>
+    <li>If you see "OK (inline)" below, inline <code>&lt;script&gt;</code>
+        execution works.</li>
+    <li>If you see "OK (external) — lodash _.VERSION = ..." with a real
+        version, cross-origin <code>&lt;script src&gt;</code> works.</li>
+    <li>If this whole page is styled (sans-serif, centered, dark background
+        when in dark mode) the cross-origin <code>&lt;link&gt;</code>
+        loaded.</li>
+  </ul>
+
+  <p id="styled-marker">
+    If this paragraph is sans-serif and centered, the external stylesheet
+    loaded.
+  </p>
+
+  <!-- Inline marker: writes after document parse. -->
+  <script>
+    (function () {
+      var div = document.createElement('div');
+      div.id = 'inline-marker';
+      div.textContent = 'OK (inline)';
+      document.body.appendChild(div);
+    })();
+  </script>
+
+  <!-- External marker: load lodash, then write its VERSION. -->
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4/lodash.min.js"></script>
+  <script>
+    (function () {
+      var div = document.createElement('div');
+      div.id = 'external-marker';
+      div.textContent =
+        'OK (external) — lodash _.VERSION = ' +
+        (typeof _ !== 'undefined' ? _.VERSION : 'MISSING');
+      document.body.appendChild(div);
+    })();
+  </script>
+
+  <h2>Errors captured</h2>
+  <pre id="error-log" style="background:#fee; padding:8px; min-height:1em; white-space:pre-wrap;"></pre>
+</body>
+</html>
