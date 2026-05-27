@@ -56,8 +56,13 @@ echo "Bundle size: $size bytes ($((size / 1024)) KB)"
   || fail "bundle size $size bytes outside 200 KB – 5 MB range"
 
 # Assertion 6: s2-bundle.css exists and contains atomic classes.
+# S2 1.3.x emits classes like .OEzkoQe13, ._Ia13, .__D40ub4c13 — all share
+# the '13' macro-version suffix — wrapped in the cascade-layer signature
+# `@layer _.a{`. We accept either signal as positive proof; both missing
+# means the macros didn't run.
 [ -f "$CSS" ] || fail "$CSS missing"
-grep -qE '(spectrum-Button|_[A-Za-z0-9]{4,}_)' "$CSS" \
+grep -qE '@layer[[:space:]]+_\.a[[:space:]]*\{' "$CSS" \
+  || grep -qE '\._{0,2}[A-Za-z][A-Za-z0-9-]*13[ {:.,;]' "$CSS" \
   || fail "s2-bundle.css missing atomic classes"
 
 # Assertion 7: s2-page.css exists.

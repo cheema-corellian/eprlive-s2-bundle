@@ -7,7 +7,7 @@
 //   - §7.3 (s2-bundle.css naming — Mode 3 owns this filename)
 
 import { fileURLToPath } from 'node:url';
-import { existsSync, copyFileSync, mkdirSync } from 'node:fs';
+import { existsSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import macros from 'unplugin-parcel-macros';
@@ -39,11 +39,32 @@ function copyPageCss() {
   };
 }
 
+// Vite library mode forces a JS emit alongside the CSS. The CSS-only build
+// uses lib: { entry: fixture, formats: ['es'] } purely to drive macro CSS
+// extraction — the resulting s2-bundle-css-stub.mjs is dead weight. Strip
+// it after the build closes.
+function removeCssStubJs() {
+  return {
+    name: 'eprlive-remove-css-stub-js',
+    apply: 'build',
+    closeBundle() {
+      const root = fileURLToPath(new URL('.', import.meta.url));
+      const stray = path.join(root, '..', '..', 'assets', 's2-bundle-css-stub.mjs');
+      if (existsSync(stray)) {
+        rmSync(stray);
+        // eslint-disable-next-line no-console
+        console.log(`remove-css-stub-js: removed ${stray}`);
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     macros.vite(),
     react({ jsxRuntime: 'classic' }),
     copyPageCss(),
+    removeCssStubJs(),
   ],
 
   resolve: {

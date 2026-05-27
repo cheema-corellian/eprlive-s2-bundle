@@ -7,11 +7,32 @@
 //   - Peer-review Finding 3 (macros.vite() before react())
 
 import { fileURLToPath } from 'node:url';
+import { existsSync, rmSync } from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import macros from 'unplugin-parcel-macros';
 import react from '@vitejs/plugin-react';
 
 const shimPath = fileURLToPath(new URL('./src/shim/jsx-runtime.js', import.meta.url));
+
+// Vite library mode names emitted CSS after the package (`eprlive-s2-prebuild.css`).
+// We don't want that file — the canonical CSS comes from build:css. Delete it
+// after the UMD build closes so only s2-bundle.umd.js remains from this build.
+function removeDefaultLibCss() {
+  return {
+    name: 'eprlive-remove-default-lib-css',
+    apply: 'build',
+    closeBundle() {
+      const root = fileURLToPath(new URL('.', import.meta.url));
+      const stray = path.join(root, '..', '..', 'assets', 'eprlive-s2-prebuild.css');
+      if (existsSync(stray)) {
+        rmSync(stray);
+        // eslint-disable-next-line no-console
+        console.log(`remove-default-lib-css: removed ${stray}`);
+      }
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
@@ -20,6 +41,7 @@ export default defineConfig({
     // plugin then transforms our own JSX sources (classic runtime).
     macros.vite(),
     react({ jsxRuntime: 'classic' }),
+    removeDefaultLibCss(),
   ],
 
   resolve: {
