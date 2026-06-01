@@ -32,19 +32,18 @@
           style defaults to type="text/babel" + JSX — it MUST be avoided here.
           The bundled React + createElement is the only supported path.)
 
-       3. Everything lives on window.S2.
-          Components and icons are reached as window.S2.<Name>, e.g.
-          window.S2.Button, window.S2.Badge, window.S2.Checkbox,
-          window.S2.Picker, window.S2.HelpCircle.
-          The full available set is FIXED by the bundle (you cannot reach a
-          component that wasn't compiled in):
-            Components: Provider, Button, ActionButton, Badge, Checkbox,
-                        MenuTrigger, Menu, MenuItem, Picker, PickerItem,
-                        DialogTrigger, Dialog
-            Icons:      HelpCircle, Bell
-            Runtime:    React, ReactDOM
-          Need something else? It must be added to the bundle's fixture and
-          the bundle rebuilt — it can't be pulled in here.
+       3. Components on window.S2.*, icons on window.S2.icons.*.
+          Components are reached as window.S2.<Name>, e.g. window.S2.Button,
+          window.S2.Badge, window.S2.Checkbox, window.S2.Picker, window.S2.Tabs.
+          Icons are reached under the icons namespace, e.g.
+          window.S2.icons.HelpCircle, window.S2.icons.Bell.
+          The bundle exposes the FULL Spectrum 2 surface — every top-level
+          component and every icon. Don't memorize a list; enumerate it live:
+            Object.keys(window.S2)        // components + React/ReactDOM/icons
+            Object.keys(window.S2.icons)  // every icon name
+          Runtime: window.S2.React, window.S2.ReactDOM (React 19, bundled in).
+          (Icons are namespaced because some icon names collide with component
+          names — window.S2.icons.<Name> keeps both reachable.)
 
        4. Color scheme is set BEFORE the bundle loads (see the inline script
           in <head> below) to avoid a flash of the wrong theme, then the app
@@ -148,8 +147,8 @@
                 'EPRLive — Filing settings'
               ),
               h(S2.Badge, { variant: 'positive' }, 'Active'),
-              // An icon reached straight off window.S2.
-              h(S2.HelpCircle, { 'aria-label': 'Help', size: 'L' })
+              // An icon reached from the window.S2.icons namespace.
+              h(S2.icons.HelpCircle, { 'aria-label': 'Help' })
             ),
 
             h('p', { style: { margin: 0, opacity: 0.8 } },

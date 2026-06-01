@@ -12,9 +12,13 @@ incompatible with Mode 3 and **must be explicitly forbidden in every prompt**
 "omelette" preview harness only rewrites `type="text/babel"` / `type="text/jsx"`
 scripts, so plain `<script>` + `createElement` is the only collision-free path).
 
-> The available component/icon surface is fixed by the bundle and listed in
-> `tools/s2-prebuild/src/supported-components.json` and `DESIGN.md`. You cannot
-> reach a component that was not compiled into the bundle.
+> The bundle exposes the **full Spectrum 2 surface**: every top-level component
+> on `window.S2.*` and every icon on `window.S2.icons.*` (plus `window.S2.React`
+> / `window.S2.ReactDOM`). Enumerate what's available at runtime with
+> `Object.keys(window.S2)` and `Object.keys(window.S2.icons)` rather than
+> memorizing a list. The generated manifest
+> (`tools/s2-prebuild/src/supported-components.json`) and `DESIGN.md` describe
+> the same surface.
 
 ---
 
@@ -30,9 +34,11 @@ Use this first, to stand up an EPRLive page from the starter template.
 > must stay byte-for-byte as written, including their pinned jsDelivr URLs.
 >
 > All UI must be authored with `window.S2.React.createElement` (the template
-> aliases it to `h`). The components live on `window.S2.*` (e.g.
-> `window.S2.Button`, `window.S2.Provider`); React and ReactDOM are
-> `window.S2.React` and `window.S2.ReactDOM`.
+> aliases it to `h`). Components live on `window.S2.*` (e.g. `window.S2.Button`,
+> `window.S2.Provider`, `window.S2.Tabs`); icons live on `window.S2.icons.*`
+> (e.g. `window.S2.icons.HelpCircle`); React and ReactDOM are `window.S2.React`
+> and `window.S2.ReactDOM`. The full Spectrum 2 surface is available — enumerate
+> it with `Object.keys(window.S2)` / `Object.keys(window.S2.icons)`.
 >
 > **Do NOT add Babel, babel-standalone, `<script type="text/babel">`, or
 > `<script type="text/jsx">`. Do NOT write JSX. Do NOT add a separate React
@@ -53,16 +59,22 @@ Why each clause matters:
 
 ---
 
-## 2. Component-add prompt
+## 2. Discover-and-use prompt
 
-Add or change a component on an existing scaffold.
+The full Spectrum 2 surface is already in the bundle, so there is **no rebuild
+to add a component** — any top-level component and any icon is reachable right
+away. Use this prompt to find and place one on an existing scaffold.
 
 > Render a `<ComponentName>` with these props: [list props/values].
 >
-> Per the EPRLive design system, reach it as `window.S2.<ComponentName>` and
-> build it with `window.S2.React.createElement` — no JSX. See `DESIGN.md` for
-> the available props and the full component list. Do not introduce Babel or
-> JSX, and do not load any additional `<script>`/`<link>` tags.
+> Per the EPRLive design system, the full Spectrum 2 surface is already
+> available — there is no rebuild needed. Components are on `window.S2.*` and
+> icons are on `window.S2.icons.*`. If you're unsure of the exact export name,
+> enumerate it at runtime: `Object.keys(window.S2)` lists every component (plus
+> `React`/`ReactDOM`/`icons`) and `Object.keys(window.S2.icons)` lists every
+> icon. Build it with `window.S2.React.createElement` — no JSX. See `DESIGN.md`
+> for usage and a11y notes. Do not introduce Babel or JSX, and do not load any
+> additional `<script>`/`<link>` tags.
 
 Example (a Picker, in `createElement` form):
 
@@ -76,8 +88,8 @@ h(window.S2.Picker, { label: 'Reporting period', defaultSelectedKey: 'q2' },
 ```
 
 Collection components (`Picker`/`PickerItem`, `MenuTrigger`/`Menu`/`MenuItem`)
-need each item to carry a stable `id`. Icons are reached the same way:
-`h(window.S2.HelpCircle, { 'aria-label': 'Help', size: 'L' })`.
+need each item to carry a stable `id`. Icons are reached from the `icons`
+namespace: `h(window.S2.icons.HelpCircle, { 'aria-label': 'Help' })`.
 
 ---
 

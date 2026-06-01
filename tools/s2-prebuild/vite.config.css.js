@@ -89,6 +89,17 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'react-dom/client'],
+      // treeshake:false is THE enabler for the wide, import-based CSS harvest.
+      // unplugin-parcel-macros only emits a component's atomic CSS if that
+      // component's module survives in the build graph. The S2 style() macro is
+      // static — importing a component emits ALL its variant/size/state/dark-mode
+      // atomic classes at build time, so the fixture only needs to IMPORT every
+      // component/icon (it does, plus references them via __harvest). But with
+      // tree-shaking ON, an imported-but-unrendered component gets shaken out and
+      // its CSS is dropped. Disabling tree-shaking retains every imported module
+      // so the macro harvests the full surface. (Proven: a single unrendered
+      // ColorWheel import added +42KB of CSS once treeshake was off.)
+      treeshake: false,
       output: {
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) {

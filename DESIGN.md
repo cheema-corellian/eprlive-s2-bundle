@@ -2,36 +2,56 @@
 
 ## What this is
 
-The EPRLive design system is **Adobe Spectrum 2** (`@react-spectrum/s2`) delivered as a single **prebuilt UMD bundle** with **React 19 bundled inside it**. You add one `<script>` and two `<link>`s to an HTML page and every supported component becomes available on `window.S2.*`. There is **no build step, no bundler, no transpiler, no importmap, and no separate React CDN script.**
+The EPRLive design system is **Adobe Spectrum 2** (`@react-spectrum/s2`) delivered as a single **prebuilt UMD bundle** with **React 19 bundled inside it**. You add one `<script>` and two `<link>`s to an HTML page and the **full Spectrum 2 surface** becomes available on `window.S2.*`. There is **no build step, no bundler, no transpiler, no importmap, and no separate React CDN script.**
 
 The exact `<script>`/`<link>` tags (jsDelivr URLs, pinned to an immutable SHA/tag) live in the starter template (`template/claude-design-starter.html`). Always start from that template and **do not modify or remove its `<script>`/`<link>` tags.**
 
-## Available components
+## Available components and icons
 
-Only the components and icons below exist on `window.S2`. The surface is **closed** — nothing else is reachable (see "Out of scope").
+The bundle exposes essentially **every top-level Spectrum 2 component** (129 of them, built against `@react-spectrum/s2` 1.4.0) plus **every Spectrum 2 icon** (410 of them):
 
-| `window.S2` export | Kind | Variants / sizes / states |
-|---|---|---|
-| `Provider` | App wrapper (required root) | `colorScheme`: `light` \| `dark` |
-| `Button` | Action | `variant`: `accent` \| `secondary` \| `negative`; `size`: default \| `S` |
-| `ActionButton` | Action | `size`: default \| `S` |
-| `Badge` | Status label | `variant`: `neutral` \| `informative` \| `positive` \| `notice` \| `negative` \| `accent` |
-| `Checkbox` | Form control | states: unchecked / checked (`isSelected`) / indeterminate (`isIndeterminate`) |
-| `Picker` + `PickerItem` | Select dropdown | `Picker` takes a `label`; children are `PickerItem`s |
-| `MenuTrigger` + `Menu` + `MenuItem` | Popover menu | `MenuTrigger` wraps a trigger (e.g. a `Button`) and a `Menu` of `MenuItem`s |
-| `DialogTrigger` + `Dialog` | Modal dialog | `DialogTrigger` wraps a trigger and a `Dialog` |
+- **Components** sit at the top level: `window.S2.<ComponentName>` — e.g. `window.S2.Button`, `window.S2.Switch`, `window.S2.TableView`, `window.S2.Tabs`, `window.S2.Provider`, `window.S2.Picker`, `window.S2.Dialog`.
+- **Icons** sit under a namespace: `window.S2.icons.<IconName>` — e.g. `window.S2.icons.Bell`, `window.S2.icons.Calendar`, `window.S2.icons.HelpCircle`. Icons are **never** at the top level.
 
-Icons (use as components): `window.S2.HelpCircle`, `window.S2.Bell`.
+> **Why icons are namespaced:** 9 icon names collide with component names (`Calendar`, `Collection`, `Image`, `Keyboard`, `Link`, `Skeleton`, `Switch`, `Tag`, `Text`). Putting icons under `window.S2.icons.*` keeps **both** every component **and** every icon reachable without one shadowing the other.
 
-Also exposed: `window.S2.React` and `window.S2.ReactDOM` (React 19, bundled in). Use these — do **not** load React from a CDN.
+Also exposed at the top level: `window.S2.React` (React 19.2.6) and `window.S2.ReactDOM` (`react-dom/client`). Use these — do **not** load React from a CDN.
+
+### Discover the surface at runtime
+
+Don't memorize a component or icon list — enumerate it from the live bundle:
+
+```js
+// Every component, plus React, ReactDOM, and the `icons` namespace object:
+Object.keys(window.S2);
+// => ['Provider', 'Button', 'ActionButton', 'Badge', 'Switch', 'Tabs',
+//     'TableView', /* … */, 'React', 'ReactDOM', 'icons']
+
+// Every icon name:
+Object.keys(window.S2.icons);
+// => ['Add', 'Bell', 'Calendar', 'HelpCircle', /* … 410 names … */]
+```
+
+This is the recommended way to confirm a component or icon name exists before you reference it.
 
 ## How to use them — critical rules
 
-1. **Everything is on `window.S2.*`** — `window.S2.Button`, `window.S2.Provider`, `window.S2.HelpCircle`, `window.S2.React`, `window.S2.ReactDOM`, etc.
+1. **Components are on `window.S2.*`; icons are on `window.S2.icons.*`** — `window.S2.Button`, `window.S2.Provider`, `window.S2.icons.HelpCircle`, `window.S2.React`, `window.S2.ReactDOM`, etc.
 2. **Author with `window.S2.React.createElement`. NO JSX. NO Babel. NO `type="text/babel"`. NO `type="text/jsx"`. NO transpile step of any kind.** Claude Design's default authoring mode is Babel-standalone + JSX — **that must NOT be used here.** The bundle runs as a plain `<script>`; JSX would never compile and Babel would conflict with the bundled React. Write `React.createElement(...)` (or alias it, e.g. `const h = window.S2.React.createElement`).
 3. **Render with `window.S2.ReactDOM.createRoot`** into your mount node (`#root`).
 4. **Wrap the whole app in `window.S2.Provider`** with an explicit `colorScheme`. Spectrum components only render correctly inside a `Provider`.
 5. **Load exactly ONE bundle `<script>`** (React is inside it) plus the two CSS `<link>`s, all from the starter template. Do **not** add a React CDN `<script>` and do **not** add Babel.
+
+## Accessibility — non-negotiable per-component requirements
+
+Spectrum components enforce a11y at runtime. The common hard requirements:
+
+- **Form fields need a `label`** (e.g. `Picker`, `TextField`, `ComboBox`).
+- **`Tabs` requires an `aria-label`** (or `aria-labelledby`).
+- **Icon-only buttons need an `aria-label`** describing the action.
+- **Collection items need a stable `id`** (e.g. `PickerItem`, `MenuItem`, `TabList`/`Tab` items).
+
+When in doubt, supply an accessible name. Spectrum will warn (or throw) if a required one is missing.
 
 ## Color scheme
 
@@ -39,13 +59,16 @@ The starter template includes a small **pre-hydration script** in `<head>` that 
 
 To switch themes: set the key and reload, e.g. `localStorage.setItem('eprlive-color-scheme', 'dark'); location.reload();`.
 
+## Sizing note
+
+The bundle is a **design-time-only** tool, so its parse cost is an accepted tradeoff for full coverage: `s2-bundle.umd.js` ≈ 1.84 MB raw / 369 KB Brotli (jsDelivr serves Brotli), and `s2-bundle.css` ≈ 92 KB raw / 15 KB Brotli.
+
 ## Out of scope (forbidden)
 
-- **Any component NOT in the table above** — e.g. `TableView`, `Avatar` (with text initials), `TextField`, `Tabs`, `ComboBox`, etc. They are **not** on `window.S2` and cannot be imported, required, or reached into the bundle. Do not invent or reference them.
 - **JSX, Babel, `type="text/babel"`/`type="text/jsx"`, importmaps, or any extra React/bundler `<script>`.**
-- **Props/variants not listed above.** Stick to well-known Spectrum props (`variant`, `size`, `isSelected`, `isIndeterminate`, `label`, `colorScheme`). When you need a control that isn't here, do not fake it — the surface is fixed.
+- **Reaching for React or any S2 module from a CDN / esm.sh / importmap.** Everything you need is already on `window.S2`.
 
-To add a component beyond this set, the design system's source fixture must be extended and the bundle rebuilt by a maintainer; consumers cannot do this from the page.
+The surface is wide — almost any real top-level S2 component and any S2 icon is already present. If `Object.keys(window.S2)` (or `Object.keys(window.S2.icons)`) doesn't list a name, it isn't in the bundle; don't invent or fake it.
 
 ## Usage example (no JSX)
 
@@ -61,7 +84,7 @@ To add a component beyond this set, the design system's source fixture must be e
       h('div', { style: { padding: 24, display: 'flex', gap: 12, alignItems: 'center' } },
         h(S2.Button, { variant: 'accent' }, 'Save'),
         h(S2.Badge, { variant: 'positive' }, 'Active'),
-        h(S2.HelpCircle, null)
+        h(S2.icons.HelpCircle, { 'aria-label': 'Help' })
       )
     );
   }
@@ -70,4 +93,4 @@ To add a component beyond this set, the design system's source fixture must be e
 </script>
 ```
 
-This pattern — `Provider` wrapping content built with `window.S2.React.createElement`, mounted via `window.S2.ReactDOM.createRoot` — is the only supported way to build EPRLive screens in Claude Design.
+This pattern — `Provider` wrapping content built with `window.S2.React.createElement`, mounted via `window.S2.ReactDOM.createRoot`, components from `window.S2.*` and icons from `window.S2.icons.*` — is the only supported way to build EPRLive screens in Claude Design.
