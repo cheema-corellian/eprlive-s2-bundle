@@ -35,6 +35,17 @@ function removeDefaultLibCss() {
 }
 
 export default defineConfig({
+  // Bug fix (Block B.1): the IIFE bundle threw "ReferenceError: process is not
+  // defined" at load in the browser. Vite library/IIFE mode does NOT auto-replace
+  // `process.env.NODE_ENV` the way app builds do, so the bundled React 19 /
+  // ReactDOM hit a bare `process` at runtime and the IIFE threw before assigning
+  // window.S2 (consumers saw "Script error" + window.S2 === undefined). React 19
+  // has no UMD build, so it is bundled inside this IIFE. Statically replacing
+  // process.env.NODE_ENV fixes the init path.
+  define: {
+    'process.env.NODE_ENV': JSON.stringify('production'),
+  },
+
   plugins: [
     // Order matters (peer-review Finding 3): macros run first so they can
     // hoist the parcel-macros transforms on S2's dist files; the React
@@ -75,6 +86,24 @@ export default defineConfig({
       // and react-dom/client are NOT external — they get bundled and are
       // re-exposed via window.S2.React / window.S2.ReactDOM (see umd-entry.js).
       external: [],
+      output: {
+        // Bug fix (Block B.1) belt-and-suspenders: in addition to the `define`
+        // above, inject a tiny `process` shim so ANY residual `process.*`
+        // access in bundled deps (e.g. process.emit) resolves to a sane default
+        // instead of throwing ReferenceError at load, before window.S2 is set.
+        //
+        // We use `intro` (NOT `banner`): `intro` is emitted INSIDE the IIFE
+        // wrapper, so it runs before any bundled module code yet leaves the
+        // outer `var S2 = (function(){...})()` assignment on its own line. A
+        // `banner` would prepend `var process=...;` ahead of `var S2 =`, and the
+        // minifier folds the two into `var process=...,S2=`, which breaks
+        // assert-bundle.sh's `var S2 =` grep. `intro` sidesteps that entirely.
+        intro:
+          'var process=typeof process<"u"&&process||{};' +
+          'process.env=process.env||{};' +
+          'process.env.NODE_ENV=process.env.NODE_ENV||"production";' +
+          'process.emit=process.emit||function(){return false;};',
+      },
     },
   },
 });
