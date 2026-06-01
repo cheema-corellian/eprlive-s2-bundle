@@ -66,8 +66,8 @@
        1. s2-page.css  — page theming surface (background, base tokens, the
                          data-color-scheme hook the script below sets).
        2. s2-bundle.css — S2 atomic component CSS. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-page.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-bundle.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@3a2588bd32ec77d70f9b193a6925d6e4569d79da/assets/s2-page.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@3a2588bd32ec77d70f9b193a6925d6e4569d79da/assets/s2-bundle.css">
 
   <!-- Pre-hydration color scheme: runs BEFORE the bundle loads so the right
        theme is on <html> before React mounts (no flash of wrong colors).
@@ -93,7 +93,7 @@
   <!-- THE one and only bundle. After it loads, window.S2 holds every
        component/icon plus window.S2.React and window.S2.ReactDOM.
        (No separate React script — it is bundled in here.) -->
-  <script src="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-bundle.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@3a2588bd32ec77d70f9b193a6925d6e4569d79da/assets/s2-bundle.umd.js"></script>
 
   <!-- Your app. Plain <script> — NO type="text/babel", NO JSX.
        Everything is built with window.S2.React.createElement. -->
