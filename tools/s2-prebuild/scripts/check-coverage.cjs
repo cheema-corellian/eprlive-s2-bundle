@@ -48,6 +48,9 @@ try {
 const manifestNames = (manifest.components || []).map((c) => c.name);
 const manifestSet = new Set(manifestNames);
 
+const manifestIconNames = (manifest.icons || []).map((i) => i.name);
+const manifestIconSet = new Set(manifestIconNames);
+
 if (manifestNames.length === 0) {
   console.error('FAIL: manifest has no components');
   process.exit(1);
@@ -89,6 +92,34 @@ for (const n of manifestNames) {
 for (const n of entryNames) {
   if (!manifestSet.has(n)) {
     fail(`umd-entry.js exports "${n}" which is NOT in the manifest`);
+  }
+}
+
+// --- Icons: each manifest icon must be default-imported from its own
+// per-file subpath in umd-entry.js. Icons are NOT named exports from
+// '@react-spectrum/s2', so they appear as `import <Name> from
+// '@react-spectrum/s2/icons/<Name>';` and are re-exported in a bare
+// `export { <Name>, ... };` block. We validate the import side here.
+const entryIconImports = new Set();
+if (entrySource) {
+  const ire = /import\s+([A-Za-z_$][\w$]*)\s+from\s+['"]@react-spectrum\/s2\/icons\/([A-Za-z_$][\w$]*)['"]/g;
+  let im;
+  while ((im = ire.exec(entrySource)) !== null) {
+    // Local binding name must match the icon file name (we control the generator).
+    entryIconImports.add(im[1]);
+    if (im[1] !== im[2]) {
+      fail(`umd-entry.js imports icon as "${im[1]}" from '.../icons/${im[2]}' — local name must match icon file name`);
+    }
+  }
+}
+for (const n of manifestIconNames) {
+  if (!entryIconImports.has(n)) {
+    fail(`umd-entry.js does not import icon "${n}" (present in manifest icons)`);
+  }
+}
+for (const n of entryIconImports) {
+  if (!manifestIconSet.has(n)) {
+    fail(`umd-entry.js imports icon "${n}" which is NOT in the manifest icons`);
   }
 }
 
@@ -157,6 +188,14 @@ for (const n of manifestNames) {
   }
 }
 
+// Each manifest icon must also be rendered in the fixture so the macro
+// harvests its atomic CSS.
+for (const n of manifestIconNames) {
+  if (!renderedNames.has(n)) {
+    fail(`fixture.eprlive.jsx does not render <${n} /> (present in manifest icons)`);
+  }
+}
+
 // --- Soft check: variant / size / state coverage ---------------------------
 //
 // For each manifest entry with declared variants/sizes/states, scan the
@@ -197,7 +236,9 @@ if (failures.length) {
 console.log(
   `Coverage check passed. ` +
   `${manifestNames.length} manifest components, ` +
+  `${manifestIconNames.length} manifest icons, ` +
   `${entryNames.size} entry exports, ` +
-  `${renderedNames.size} fixture-rendered components, ` +
+  `${entryIconImports.size} entry icon imports, ` +
+  `${renderedNames.size} fixture-rendered components/icons, ` +
   `${warnings.length} soft warnings.`,
 );

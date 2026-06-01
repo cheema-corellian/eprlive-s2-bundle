@@ -18,6 +18,9 @@
 import {
   Provider,
   Button,
+  ActionButton,
+  Badge,
+  Checkbox,
   MenuTrigger,
   Menu,
   MenuItem,
@@ -25,7 +28,10 @@ import {
   PickerItem,
   DialogTrigger,
   Dialog,
+  Text,
 } from '@react-spectrum/s2';
+import HelpCircle from '@react-spectrum/s2/icons/HelpCircle';
+import Bell from '@react-spectrum/s2/icons/Bell';
 
 function ButtonMatrix() {
   return (
@@ -36,6 +42,60 @@ function ButtonMatrix() {
       <Button variant="secondary" size="S">Secondary S</Button>
       <Button variant="negative">Negative default</Button>
       <Button variant="negative" size="S">Negative S</Button>
+    </div>
+  );
+}
+
+// ActionButton: default (M) + S sizes. Also render icons inside an
+// ActionButton (with <Text>, per the icon+label slot rule) and standalone,
+// so the icons' atomic CSS is harvested.
+function ActionButtonMatrix() {
+  return (
+    <div style={{ display: 'flex', gap: 8, flexDirection: 'column' }}>
+      <ActionButton>Action default</ActionButton>
+      <ActionButton size="S">Action S</ActionButton>
+      <ActionButton>
+        <HelpCircle />
+        <Text>Help</Text>
+      </ActionButton>
+      <ActionButton aria-label="Notifications">
+        <Bell />
+      </ActionButton>
+    </div>
+  );
+}
+
+// Standalone icons so their CSS is harvested even outside a button context.
+function IconMatrix() {
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <HelpCircle aria-label="Help" />
+      <Bell aria-label="Bell" />
+    </div>
+  );
+}
+
+// Badge: all 6 EPRLive variants.
+function BadgeMatrix() {
+  return (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <Badge variant="neutral">Neutral</Badge>
+      <Badge variant="informative">Informative</Badge>
+      <Badge variant="positive">Positive</Badge>
+      <Badge variant="notice">Notice</Badge>
+      <Badge variant="negative">Negative</Badge>
+      <Badge variant="accent">Accent</Badge>
+    </div>
+  );
+}
+
+// Checkbox: unchecked + checked + indeterminate.
+function CheckboxMatrix() {
+  return (
+    <div style={{ display: 'flex', gap: 8, flexDirection: 'column' }}>
+      <Checkbox>Unchecked</Checkbox>
+      <Checkbox isSelected>Checked</Checkbox>
+      <Checkbox isIndeterminate>Indeterminate</Checkbox>
     </div>
   );
 }
@@ -84,6 +144,10 @@ function LightSurface() {
   return (
     <Provider colorScheme="light">
       <ButtonMatrix />
+      <ActionButtonMatrix />
+      <IconMatrix />
+      <BadgeMatrix />
+      <CheckboxMatrix />
       <MenuExample />
       <PickerExample />
       <DialogExample />
@@ -97,6 +161,10 @@ function DarkSurface() {
   return (
     <Provider colorScheme="dark">
       <ButtonMatrix />
+      <ActionButtonMatrix />
+      <IconMatrix />
+      <BadgeMatrix />
+      <CheckboxMatrix />
       <MenuExample />
       <PickerExample />
       <DialogExample />

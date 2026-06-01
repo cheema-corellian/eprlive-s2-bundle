@@ -19,12 +19,14 @@ const ENTRY = path.join(ROOT, 'src', 'umd-entry.js');
 function main() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
   const components = manifest.components || [];
+  const icons = manifest.icons || [];
   if (components.length === 0) {
     console.error('generate-entry: manifest has no components — refusing to write empty entry');
     process.exit(1);
   }
 
   const names = components.map((c) => c.name);
+  const iconNames = icons.map((i) => i.name);
   const lines = [];
   lines.push('// AUTO-GENERATED from src/supported-components.json by scripts/generate-entry.cjs.');
   lines.push('// Do not edit by hand.');
@@ -39,12 +41,20 @@ function main() {
   lines.push('// reach them through the same namespace (window.S2.React,');
   lines.push('// window.S2.ReactDOM). See MODE3_IMPLEMENTATION_PLAN.md Block A Q3 follow-up.');
   lines.push('//');
-  lines.push('// To add a component: edit supported-components.json, then run');
+  lines.push('// Icons are DEFAULT exports from @react-spectrum/s2/icons/<Name>; each is');
+  lines.push('// imported here and re-exported under its icon name so it lands on');
+  lines.push('// window.S2.<IconName> alongside the components.');
+  lines.push('//');
+  lines.push('// To add a component or icon: edit supported-components.json, then run');
   lines.push('//   `npm run build` (which invokes scripts/generate-entry.cjs).');
   lines.push('');
   lines.push("import * as React from 'react';");
   lines.push("import * as ReactDOM from 'react-dom/client';");
   lines.push('');
+  for (const i of iconNames) {
+    lines.push(`import ${i} from '@react-spectrum/s2/icons/${i}';`);
+  }
+  if (iconNames.length) lines.push('');
   lines.push('export {');
   for (const n of names) {
     lines.push(`  ${n},`);
@@ -52,11 +62,19 @@ function main() {
   lines.push("} from '@react-spectrum/s2';");
   lines.push('');
   lines.push('export { React, ReactDOM };');
+  if (iconNames.length) {
+    lines.push('');
+    lines.push('export {');
+    for (const i of iconNames) {
+      lines.push(`  ${i},`);
+    }
+    lines.push('};');
+  }
   lines.push('');
 
   const out = lines.join('\n');
   fs.writeFileSync(ENTRY, out, 'utf8');
-  console.log(`generate-entry: wrote ${names.length} exports to ${ENTRY}`);
+  console.log(`generate-entry: wrote ${names.length} component exports + ${iconNames.length} icon exports to ${ENTRY}`);
 }
 
 main();
