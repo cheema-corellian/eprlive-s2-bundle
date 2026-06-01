@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPRLive — design-system starter</title>
+
+  <!-- ===================================================================
+       EPRLive design system — Mode 3 (Claude Design / no-build runtime)
+       ===================================================================
+
+       WHAT THIS IS
+       ------------
+       A complete, copy-pasteable starter page for the EPRLive design
+       system (React Spectrum S2). Drop it into Claude Design (or any
+       raw-HTML sandbox) and you get every approved S2 component, fully
+       styled, with React 19 already bundled in. No build step required.
+
+       THE FOUR RULES (read these before editing the app script below)
+       ---------------------------------------------------------------
+       1. ONE bundle script tag.
+          `s2-bundle.umd.js` already contains React 19 AND ReactDOM.
+          They are re-exported as window.S2.React / window.S2.ReactDOM.
+          DO NOT add separate <script src=".../react..."> tags — a second
+          React on the page causes "Invalid hook call" and nothing renders.
+
+       2. NO JSX, NO Babel, NO build step.
+          There is no transpiler in this runtime. Author all UI with
+          window.S2.React.createElement (aliased to `h` below).
+          DO NOT add <script type="text/babel"> or <script type="text/jsx">,
+          and DO NOT load babel-standalone. (Claude Design's native authoring
+          style defaults to type="text/babel" + JSX — it MUST be avoided here.
+          The bundled React + createElement is the only supported path.)
+
+       3. Everything lives on window.S2.
+          Components and icons are reached as window.S2.<Name>, e.g.
+          window.S2.Button, window.S2.Badge, window.S2.Checkbox,
+          window.S2.Picker, window.S2.HelpCircle.
+          The full available set is FIXED by the bundle (you cannot reach a
+          component that wasn't compiled in):
+            Components: Provider, Button, ActionButton, Badge, Checkbox,
+                        MenuTrigger, Menu, MenuItem, Picker, PickerItem,
+                        DialogTrigger, Dialog
+            Icons:      HelpCircle, Bell
+            Runtime:    React, ReactDOM
+          Need something else? It must be added to the bundle's fixture and
+          the bundle rebuilt — it can't be pulled in here.
+
+       4. Color scheme is set BEFORE the bundle loads (see the inline script
+          in <head> below) to avoid a flash of the wrong theme, then the app
+          is wrapped in window.S2.Provider with the matching colorScheme.
+          To switch theme, set the localStorage key and reload, e.g.:
+            localStorage.setItem('eprlive-color-scheme', 'dark');  location.reload();
+            localStorage.setItem('eprlive-color-scheme', 'light'); location.reload();
+          (Default is 'light' when the key is unset.)
+
+       PINNING / CACHING
+       -----------------
+       The URLs below pin to an immutable commit SHA so loads are stable and
+       cacheable. NEVER use a moving ref like @main — jsDelivr caches hard and
+       you'll get stale or inconsistent artifacts.
+       Fallback CDN: swap `cdn.jsdelivr.net/gh/<org>/<repo>@<sha>` for
+       `unpkg.com/<repo>@<sha>` if jsDelivr is unavailable.
+       ==================================================================== -->
+
+  <!-- Two stylesheets, in THIS order:
+       1. s2-page.css  — page theming surface (background, base tokens, the
+                         data-color-scheme hook the script below sets).
+       2. s2-bundle.css — S2 atomic component CSS. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-page.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-bundle.css">
+
+  <!-- Pre-hydration color scheme: runs BEFORE the bundle loads so the right
+       theme is on <html> before React mounts (no flash of wrong colors).
+       Reads localStorage key 'eprlive-color-scheme'; defaults to 'light'. -->
+  <script>
+    (function () {
+      var scheme = localStorage.getItem('eprlive-color-scheme') || 'light';
+      if (scheme !== 'light' && scheme !== 'dark') { scheme = 'light'; }
+      document.documentElement.setAttribute('data-color-scheme', scheme);
+    })();
+  </script>
+
+  <style>
+    /* Consumer page styles. Keep this minimal — component styling is owned
+       by the design system. */
+    html, body { height: 100%; margin: 0; }
+    #root { min-height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- THE one and only bundle. After it loads, window.S2 holds every
+       component/icon plus window.S2.React and window.S2.ReactDOM.
+       (No separate React script — it is bundled in here.) -->
+  <script src="https://cdn.jsdelivr.net/gh/cheema-corellian/eprlive-s2-bundle@50571465ebf2f8c31de823e8544ffdc3445bbdff/assets/s2-bundle.umd.js"></script>
+
+  <!-- Your app. Plain <script> — NO type="text/babel", NO JSX.
+       Everything is built with window.S2.React.createElement. -->
+  <script>
+    (function () {
+      // Pull what we need off the single global.
+      var S2 = window.S2;
+      var React = S2.React;
+      var ReactDOM = S2.ReactDOM;
+
+      // `h` = createElement. Signature: h(type, props, ...children).
+      var h = React.createElement;
+
+      // The color scheme the pre-hydration script already applied to <html>.
+      // We hand the SAME value to Provider so React and the page agree.
+      var colorScheme =
+        document.documentElement.getAttribute('data-color-scheme') || 'light';
+
+      // ---- A small but real EPRLive screen --------------------------------
+      // A "Filing settings" card: heading + status Badge, a Checkbox, a
+      // Picker, and an action row with a couple of Buttons. This is a
+      // working starting point — replace it with your own screen.
+      function App() {
+        return h(
+          // Provider is the S2 root. One per app, colorScheme matches <html>.
+          S2.Provider,
+          { colorScheme: colorScheme, background: 'base' },
+          h(
+            'main',
+            {
+              style: {
+                maxWidth: 560,
+                margin: '0 auto',
+                padding: 24,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 20,
+                boxSizing: 'border-box'
+              }
+            },
+
+            // --- Header row: title + a status badge + a help icon ---
+            h(
+              'header',
+              { style: { display: 'flex', alignItems: 'center', gap: 12 } },
+              // Standalone headings use a native element (S2 <Heading> only
+              // produces typography inside a slot context like a Dialog).
+              h(
+                'h1',
+                { style: { font: 'inherit', fontSize: 22, fontWeight: 700, margin: 0, flex: 1 } },
+                'EPRLive — Filing settings'
+              ),
+              h(S2.Badge, { variant: 'positive' }, 'Active'),
+              // An icon reached straight off window.S2.
+              h(S2.HelpCircle, { 'aria-label': 'Help', size: 'L' })
+            ),
+
+            h('p', { style: { margin: 0, opacity: 0.8 } },
+              'Configure how this entity submits its EPR filings.'),
+
+            // --- A checkbox (label is the children) ---
+            h(S2.Checkbox, { defaultSelected: true },
+              'Email me when a filing is accepted'),
+
+            // --- A picker (form field: takes label + items, each item needs id) ---
+            h(
+              S2.Picker,
+              { label: 'Reporting period', defaultSelectedKey: 'q2' },
+              h(S2.PickerItem, { id: 'q1' }, 'Q1 2026'),
+              h(S2.PickerItem, { id: 'q2' }, 'Q2 2026'),
+              h(S2.PickerItem, { id: 'q3' }, 'Q3 2026'),
+              h(S2.PickerItem, { id: 'q4' }, 'Q4 2026 (provisional estimate)')
+            ),
+
+            // --- A menu trigger (trigger Button + Menu of MenuItems) ---
+            h(
+              S2.MenuTrigger,
+              null,
+              h(S2.ActionButton, null, 'More actions'),
+              h(
+                S2.Menu,
+                { 'aria-label': 'More actions' },
+                h(S2.MenuItem, { id: 'duplicate' }, 'Duplicate filing'),
+                h(S2.MenuItem, { id: 'export' }, 'Export as PDF'),
+                h(S2.MenuItem, { id: 'archive' }, 'Archive')
+              )
+            ),
+
+            // --- Action row: two Buttons ---
+            h(
+              'div',
+              { style: { display: 'flex', gap: 12, marginTop: 4 } },
+              h(S2.Button, { variant: 'secondary' }, 'Cancel'),
+              h(
+                S2.Button,
+                {
+                  variant: 'accent',
+                  onPress: function () {
+                    // Demonstrates an interaction. Replace with real logic.
+                    window.alert('Settings saved (' + colorScheme + ' theme).');
+                  }
+                },
+                'Save settings'
+              )
+            )
+          )
+        );
+      }
+
+      // Mount it.
+      ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+    })();
+  </script>
+</body>
+</html>
